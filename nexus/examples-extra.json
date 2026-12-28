@@ -1,0 +1,146 @@
+[
+  {
+    "source": {
+      "title": "National Geographic Education · Population Meets Plastic",
+      "url": "https://education.nationalgeographic.org/resource/population-meets-plastic/"
+    },
+    "prompts": {
+      "zh-CN": [
+        "怎样判断校园塑料垃圾主要来自食堂、快递站还是宿舍？",
+        "为学生会制定一周校园塑料垃圾调查计划，附分类记录表和分工。",
+        "学校应该禁止校内商家免费提供一次性塑料袋吗？"
+      ],
+      "zh-TW": [
+        "怎樣判斷校園塑膠垃圾主要來自食堂、包裹站還是宿舍？",
+        "為學生會制定一週校園塑膠垃圾調查計畫，附分類紀錄表和分工。",
+        "學校應該禁止校內商家免費提供一次性塑膠袋嗎？"
+      ],
+      "en": [
+        "How can we tell whether the campus cafeteria, parcel pickup point or dorms generate the most plastic waste?",
+        "Plan a one-week campus plastic waste survey for the student union. Include a tally sheet by category and assign responsibilities.",
+        "Should schools ban businesses on campus from giving out free single-use plastic bags?"
+      ],
+      "es": [
+        "¿Cómo averiguar si la mayor parte de los residuos plásticos del campus procede del comedor, del punto de recogida de paquetes o de las residencias?",
+        "Prepara para el consejo estudiantil un plan de una semana para estudiar los residuos plásticos del campus. Incluye una tabla por categorías y reparte las tareas.",
+        "¿Deberían los centros educativos prohibir a los comercios del recinto que entreguen gratis bolsas de plástico de un solo uso?"
+      ],
+      "ja": [
+        "学内でプラスチックごみが最も多く出る場所を、食堂、宅配便の受取所、学生寮の3か所で比べるにはどう調べればいいですか？",
+        "学生会向けに、学内のプラスチックごみを1週間調べる計画を立て、分類別の記録表と役割分担を添えてください。",
+        "学校は、校内の店舗が使い捨てのプラスチック袋を無料で配ることを禁止すべきですか？"
+      ],
+      "ko": [
+        "교내 식당과 택배 수령소, 기숙사 중 어디에서 플라스틱 쓰레기가 가장 많이 나오는지 어떻게 알아볼까요?",
+        "학생회가 교내 플라스틱 쓰레기를 일주일간 조사할 수 있도록 계획을 세우고 분류별 기록표와 역할 분담표를 첨부해 주세요.",
+        "학교는 교내 매장에서 일회용 비닐봉지를 무료로 나눠 주는 것을 금지해야 할까요?"
+      ],
+      "fr": [
+        "Comment déterminer si les déchets plastiques du campus proviennent surtout de la cantine, du point relais ou des résidences étudiantes ?",
+        "Préparez pour le conseil étudiant une enquête d’une semaine sur les déchets plastiques du campus. Joignez une grille de relevé par catégorie et répartissez les tâches.",
+        "Les établissements scolaires devraient-ils interdire aux commerces de leur enceinte de distribuer gratuitement des sacs en plastique à usage unique ?"
+      ],
+      "de": [
+        "Wie lässt sich feststellen, ob auf dem Campus die Mensa, die Paketstation oder die Wohnheime den meisten Plastikmüll verursachen?",
+        "Plane für die Studierendenvertretung eine einwöchige Erhebung zum Plastikmüll auf dem Campus. Ergänze einen Erfassungsbogen nach Kategorien und verteile die Aufgaben.",
+        "Sollten Schulen den Geschäften auf dem Schulgelände verbieten, kostenlos Einwegplastiktüten auszugeben?"
+      ]
+    }
+  },
+  {
+    "source": {
+      "title": "PBLWorks · Making Space for Change",
+      "url": "https://my.pblworks.org/project/making-space-change"
+    },
+    "prompts": {
+      "zh-CN": [
+        "一块闲置社区用地怎样兼顾老人休息、孩子玩耍和居民停车？",
+        "为社区闲置地写两套改造提案，列出所需资源、维护成本和居民意见征集步骤。",
+        "社区闲置用地应该优先建公共花园而非停车场吗？"
+      ],
+      "zh-TW": [
+        "一塊閒置社區用地怎樣兼顧長者休息、孩子玩耍和居民停車？",
+        "為社區閒置地寫兩套改造提案，列出所需資源、維護成本和居民意見徵集步驟。",
+        "社區閒置用地應該優先建公共花園而非停車場嗎？"
+      ],
+      "en": [
+        "How can a vacant neighborhood lot provide space for older people to rest, children to play and residents to park?",
+        "Draft two plans for redeveloping a vacant neighborhood lot. List the resources, maintenance costs and steps for gathering residents’ views for each.",
+        "Should a neighborhood give priority to a public garden over a parking lot when deciding how to use a vacant lot?"
+      ],
+      "es": [
+        "¿Cómo aprovechar un solar del barrio para que los mayores descansen, los niños jueguen y los vecinos aparquen?",
+        "Redacta dos propuestas para transformar un solar del barrio. Detalla los recursos necesarios, los costes de mantenimiento y los pasos para consultar a los vecinos.",
+        "¿Debería darse prioridad a un jardín público frente a un aparcamiento en un solar sin uso del barrio?"
+      ],
+      "ja": [
+        "地域の空き地を、高齢者が休めて、子どもが遊べて、住民が車も停められる場所にするにはどうすればいいですか？",
+        "地域の空き地の整備案を二つ作り、それぞれに必要な資源、維持費、住民の意見を集める手順をまとめてください。",
+        "地域の空き地を活用するなら、駐車場よりも誰でも利用できる庭園を優先すべきですか？"
+      ],
+      "ko": [
+        "동네 빈터를 어떻게 활용하면 어르신은 쉬고 아이들은 놀고 주민들은 주차할 수 있을까요?",
+        "동네 빈터를 새롭게 꾸밀 방안 두 가지를 제안하고 각각에 필요한 자원, 유지 비용, 주민 의견 수렴 절차를 정리해 주세요.",
+        "동네 빈터를 활용할 때 주차장보다 누구나 이용할 수 있는 정원을 우선해야 할까요?"
+      ],
+      "fr": [
+        "Comment aménager un terrain vacant du quartier pour que les personnes âgées puissent se reposer, les enfants jouer et les habitants se garer ?",
+        "Proposez deux projets d’aménagement d’un terrain vacant du quartier. Précisez les ressources nécessaires, les coûts d’entretien et les étapes de la consultation des habitants.",
+        "Sur un terrain inutilisé du quartier, faut-il privilégier l’aménagement d’un jardin public plutôt que d’un parking ?"
+      ],
+      "de": [
+        "Wie kann eine freie Fläche im Viertel älteren Menschen Platz zum Ausruhen, Kindern zum Spielen und Anwohnern zum Parken bieten?",
+        "Entwirf zwei Pläne für die Umgestaltung einer Brache im Viertel. Nenne jeweils die nötigen Ressourcen, die Unterhaltskosten und die Schritte zur Befragung der Anwohner.",
+        "Sollte auf einer freien Fläche im Viertel ein öffentlicher Garten Vorrang vor einem Parkplatz haben?"
+      ]
+    }
+  },
+  {
+    "source": {
+      "title": "IDEA · Understanding Types of Motions in the World Schools Debate Format",
+      "url": "https://vet.idebate.net/lesson-plans/understanding-types-of-motions-in-the-world-schools-debate-format"
+    },
+    "prompts": {
+      "zh-CN": [
+        "怎样把气候教育和学生每天上下学的通勤体验结合起来？",
+        "设计一堂四十分钟的气候教育课，列出导入问题、分组活动和评价标准。",
+        "中学是否应该把气候教育列为独立必修课？"
+      ],
+      "zh-TW": [
+        "怎樣把氣候教育和學生每天上下學的通勤體驗結合起來？",
+        "設計一堂四十分鐘的氣候教育課，列出引導問題、分組活動和評量標準。",
+        "中學是否應該把氣候教育列為獨立必修課？"
+      ],
+      "en": [
+        "How can we connect climate lessons to what students experience on their daily trips to and from school?",
+        "Design a 40-minute climate lesson with an opening question, a group activity and assessment criteria.",
+        "Should climate education be a separate compulsory subject in secondary schools?"
+      ],
+      "es": [
+        "¿Cómo podemos relacionar la educación climática con lo que vive el alumnado cada día al ir y volver de clase?",
+        "Diseña una clase de 40 minutos sobre el clima con una pregunta inicial, una actividad en grupo y criterios de evaluación.",
+        "¿Debería la educación climática ser una asignatura obligatoria independiente en secundaria?"
+      ],
+      "ja": [
+        "気候についての学習を、生徒が毎日の登下校で体験することとどう結び付けられますか？",
+        "気候について学ぶ40分間の授業を計画し、導入の問い、グループ活動、評価基準を示してください。",
+        "中学・高校で気候教育を独立した必修科目にすべきですか？"
+      ],
+      "ko": [
+        "학생들이 매일 등하굣길에 겪는 일을 기후 교육과 어떻게 연결할 수 있을까요?",
+        "기후를 주제로 40분짜리 수업을 설계하고 도입 질문, 모둠 활동, 평가 기준을 정리해 주세요.",
+        "중·고등학교에서 기후 교육을 별도의 필수 과목으로 지정해야 할까요?"
+      ],
+      "fr": [
+        "Comment relier les cours sur le climat à ce que vivent les élèves chaque jour sur le trajet entre la maison et l’école ?",
+        "Préparez un cours de 40 minutes sur le climat. Précisez la question de départ, l’activité en groupe et les critères d’évaluation.",
+        "L’éducation au climat devrait-elle être une matière obligatoire à part entière au collège et au lycée ?"
+      ],
+      "de": [
+        "Wie lässt sich das, was Schülerinnen und Schüler täglich auf dem Hin- und Rückweg zur Schule erleben, in den Klimaunterricht einbinden?",
+        "Entwirf eine 40-minütige Unterrichtsstunde zum Klima mit Einstiegsfrage, Gruppenarbeit und Bewertungskriterien.",
+        "Soll Klimaunterricht ein eigenes Pflichtfach an weiterführenden Schulen sein?"
+      ]
+    }
+  }
+]
