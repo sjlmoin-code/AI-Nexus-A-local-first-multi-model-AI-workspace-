@@ -1,0 +1,61 @@
+#language-menu{display:flex;align-items:center;flex:none;gap:6px;position:relative;cursor:pointer;color:var(--muted)}
+#language-menu select{font-size:13px;cursor:pointer;font-weight:500;border-color:var(--line);padding:5px 6px 5px 30px;width:auto;max-width:132px}
+#language-menu svg{pointer-events:none;position:absolute;left:8px}
+#language-menu select:hover{background:var(--hover);border-color:var(--control)}
+.language-card{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.language-card select{width:180px}
+.language-card h3{margin-bottom:5px}
+html:not(:lang(zh)) nav button{white-space:normal;line-height:1.32;text-align:left;overflow-wrap:anywhere;min-height:36px;height:auto;flex-shrink:0}
+html:not(:lang(zh)) .mode>button{overflow-wrap:anywhere}
+html:not(:lang(zh)) .label,html:not(:lang(zh)) .member-tags{overflow-wrap:anywhere}
+html:not(:lang(zh)) button{max-width:100%;white-space:normal;line-height:1.35}
+html:not(:lang(zh)) .head,html:not(:lang(zh)) .toolbar{flex-wrap:wrap}
+html:not(:lang(zh)) .head>div:first-child{flex:1 1 225px}
+html:not(:lang(zh)) .mode-heading{gap:6px}
+html:not(:lang(zh)) .rates{align-items:end}
+html:not(:lang(zh)) .price-tools button,html:not(:lang(zh)) .fx-tools button{max-width:46%;overflow-wrap:anywhere}
+html:not(:lang(zh)) #top{gap:12px}
+html:not(:lang(zh)) #top .project-picker{gap:6px}
+html:not(:lang(zh)) #tabs button{flex-shrink:0}
+html:not(:lang(zh)) #tabs{overflow-x:auto}
+@media(max-width:1430px){#top{gap:10px}html:not(:lang(zh)) #top .optional{display:none}}
+@media(max-width:1250px){#top .optional{display:none}html:not(:lang(zh)) #top .secondary{display:none}}
+@media(max-width:1050px){#top .secondary{display:none}html:not(:lang(zh)) #top .thin{display:none}}
+@media(max-width:900px){
+ #top .thin{display:none}
+ #language-menu{width:33px;height:33px;justify-content:center}
+ #language-menu select{width:100%;height:100%;color:transparent;appearance:none;padding:0;background:transparent}
+ #language-menu option{color:var(--text)}
+ #language-menu svg{width:17px;height:17px}
+ html:not(:lang(zh)) #top,header{gap:7px}
+}
+@media(max-width:745px){
+ header{padding-inline:8px}
+ .brand{font-size:0;width:30px;gap:0}
+ #top .project-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ #top .project-picker label{font-size:11px;line-height:1.2}
+ #top #project{font-size:12px;max-width:125px;min-width:0;padding:2px 0}
+ html:not(:lang(zh)) .head>div:first-child{flex-basis:100%}
+ html:not(:lang(zh)) .head .space{display:none}
+ html:not(:lang(zh)) .mode-heading small{display:none}
+ html:not(:lang(zh)) .head button{flex:1 1 90px}
+}
+@media(max-width:555px){
+ #top [data-a=stop]>span{display:none}
+ #top [data-a=stop]{padding:6px}
+ #top .project-picker{flex:1}
+ #top .project-picker label{overflow:hidden;text-overflow:ellipsis;display:block}
+ #top #project{max-width:100%;width:100%}
+ #top .space{display:none}
+ .language-card{gap:10px}
+ .language-card select{width:100%}
+ html:not(:lang(zh)) .mode{gap:5px}
+ html:not(:lang(zh)) .mode b{font-size:12px}
+ html:not(:lang(zh)) .mode button svg{display:none}
+ html:not(:lang(zh)) .seg{max-width:100%;flex-wrap:wrap}
+ html:not(:lang(zh)) .mode-heading strong{font-size:14px}
+ html:not(:lang(zh)) .mode-heading .enter-mode{font-size:11px;padding:4px 6px}
+ html:not(:lang(zh)) .rates{gap:6px}
+ html:not(:lang(zh)) .rates label{font-size:12px}
+ html:not(:lang(zh)) .rates input{font-size:13px}
+}

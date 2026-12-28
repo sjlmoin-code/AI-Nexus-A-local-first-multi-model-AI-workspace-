@@ -1,0 +1,29 @@
+/* Keep the native project picker stable while the other header items refresh. */
+#top-status{display:contents}
+#top{min-width:0}
+.project-picker,.project-picker label{display:flex;align-items:center}
+.project-picker{gap:9px;min-width:0}
+.project-picker label{gap:6px;color:var(--muted);cursor:pointer}
+#top #project{
+ width:auto;min-width:95px;max-width:clamp(126px,14vw,190px);
+ border:1px solid var(--line);padding:5px 7px;background-color:var(--panel);
+ font-weight:600;cursor:pointer;text-overflow:ellipsis
+}
+#top #project:hover{background-color:var(--soft);border-color:var(--control)}
+#top #project:focus{border-color:var(--mint)}
+#project option{font-weight:400}
+#project option[data-action]{color:var(--mint-strong);font-weight:600}
+@media(max-width:940px){
+ .project-picker{gap:6px}
+ .project-picker label svg{display:none}
+ #top #project{max-width:130px}
+}
+@media(max-width:650px){
+ .project-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ .project-picker label{padding-left:4px;font-size:11px;line-height:1.25}
+ #top #project{min-width:0;max-width:115px;font-size:12px;padding:2px 0;border-color:transparent}
+ #top #project:focus{border-color:var(--mint)}
+}
+@media(max-width:365px){
+ #top #project{max-width:95px}
+}

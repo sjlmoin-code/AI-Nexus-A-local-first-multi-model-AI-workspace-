@@ -1,0 +1,76 @@
+/* The home screen keeps one primary action. Secondary paths carry the text over. */
+.landing-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+.landing-heading h1{margin:0}
+.resume-draft{color:var(--mint);border-color:var(--accent-line);background:#f6fcf9;white-space:normal}
+.home-tools .send-hint{color:var(--dim);font:12px "Segoe UI",sans-serif;margin-right:6px}
+#body .landing:not(.empty-start){margin-block:clamp(14px,4vh,50px) 18px}
+.landing .start-links{margin-block:18px 30px}
+.recent-head{gap:8px;flex-wrap:wrap}
+.recent-head h2{margin-right:auto}
+.recent-head .pending-link{border:0;background:#fff5df;color:#965100;padding:5px 10px;gap:5px;font-size:12px;flex-direction:row}
+.activity-main>.model-mark{width:33px;height:33px;border-radius:10px}
+.activity-main .dot.waiting{background:var(--gold)}
+.activity-main .badge:has(.waiting,.paused){color:var(--gold)}
+.activity-main .badge:has(.failed){color:var(--red)}
+.activity-main .badge:has(.running){color:var(--mint)}
+[data-a=compareRuns][hidden]{display:none}
+.find-jobs{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;margin-bottom:12px}
+.find-jobs select{max-width:100%;min-width:0}
+#match-summary:not(:empty){display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:7px}
+#match-summary button{font-size:12px;gap:4px;padding:4px 6px;color:var(--mint)}
+#match-summary button svg{width:14px;height:14px}
+#meeting-note:not([hidden]){display:block;margin:0 0 12px;padding:8px 12px;border-radius:7px;background:#fff8e9;color:#85500b}
+.discussion .side-select.con{background:#eaf1fd;color:#305eb4}
+.split-seats [data-side=pro]{--stripe:#a9dace;--wash:#eff9f5;--tone:#00705e;--column:1}
+.split-seats [data-side=con]{--stripe:#bdcff5;--wash:#f2f6ff;--tone:#305eb4;--column:2}
+.split-seats .side-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--tone);line-height:1.4;font-size:13px;padding:7px 9px 7px 13px;border-radius:8px;background:var(--wash)}
+.split-seats .side-head:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.split-seats .side-head small{font-size:13px;color:inherit}
+.split-seats .side-add{margin-left:auto;padding:5px 10px;gap:5px;font-size:13px;font-weight:600;line-height:1.4;color:var(--tone);border-color:var(--stripe);background:white;white-space:normal}
+.split-seats .side-add svg{width:15px;height:15px}
+.split-seats .side-add:hover:enabled{border-color:var(--tone);box-shadow:0 1px 3px #17344510}
+.split-seats .seat{border-color:var(--stripe)}
+.split-seats .seat:focus-within{box-shadow:0 0 0 2px var(--wash)}
+@container discussion (min-width:570px){
+ .discussion .split-seats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px;align-items:start}
+ .split-seats [data-side]{grid-column:var(--column);grid-row:var(--side-row,1)}
+}
+@container discussion (max-width:569px){
+ .discussion .split-seats{grid-template-columns:minmax(0,1fr)}
+ .split-seats [data-side]{order:var(--column)}
+}
+.discussion-flow .roster{display:grid;gap:4px;margin-bottom:16px;max-height:min(260px,32vh);overflow:auto}
+.discussion-flow .roster-line{display:flex;justify-content:flex-start;text-align:left;min-width:0;gap:8px;border-radius:8px;padding:6px 8px;font-size:13px}
+.roster-line>.model-mark{width:23px;height:23px;flex:none;border-radius:6px}
+.roster-letter{color:var(--muted);font-size:11px;width:12px;text-align:center}
+.roster-line>span[translate=no]:not(.model-mark){overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text)}
+.roster-line small{margin-left:auto;padding:1px 6px;font-size:11px;color:#00705e;background:#e7f7f1;border-radius:5px}
+.roster-line small[data-side=con]{color:#305eb4;background:#eaf1fd}
+.discussion-settings .row{gap:4px}
+.chat-answer button[data-a=copyChat]{padding:3px 5px;color:var(--dim)}
+.chat-answer button[data-a=copyChat]:hover{color:var(--mint)}
+.chat-answer button[data-a=copyChat] svg{width:15px;height:15px}
+.chat-compose #reply{field-sizing:content;height:auto;min-height:54px;max-height:min(240px,29vh);resize:none}
+@media(max-height:810px) and (min-width:701px){
+ .discussion{--discussion-gap:13px}
+ .discussion .composer>textarea{min-height:64px;height:72px}
+ .discussion .composer>label{padding-top:12px}
+ .discussion .toolbar{padding-block:5px}
+ .discussion .composer,.discussion .mode{margin-bottom:10px}
+ .discussion .seat{padding:12px;gap:9px}
+ .discussion-people{margin-bottom:9px}
+ .discussion .meeting-limit{margin-bottom:10px}
+}
+@media(max-width:850px){
+ .find-jobs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .find-jobs label{grid-column:1/-1}
+ .find-jobs select{width:100%}
+ .home-tools .send-hint{display:none}
+}
+@media(max-width:560px){
+ .landing-heading{margin-bottom:14px}
+ .landing-heading .resume-draft{padding:5px 8px;font-size:12px}
+ .recent-head{gap:4px}
+ .recent-head button{font-size:12px;padding:5px 7px}
+ .activity-main>.model-mark{display:none}
+}

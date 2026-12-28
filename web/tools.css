@@ -1,0 +1,50 @@
+.config-options .tool-editor{min-width:0}
+.tool-editor summary,.work-search summary{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
+.tool-editor summary small,.work-search summary small{margin-left:auto;font-weight:400}
+.tool-content{display:grid;gap:12px;padding-block:12px;min-width:0}
+.tool-content>small,.rights-line span,.work-search label{white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+.rights-group{border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.rights-line{display:grid;grid-template-columns:minmax(0,1fr) 15% 18% 15%;align-items:center;padding:0 9px;text-align:center;font-size:13px}
+.rights-line>:first-child{text-align:left;min-width:0;overflow-wrap:anywhere}
+.rights-line+.rights-line{border-top:1px solid var(--line)}
+.rights-header{background:var(--soft);padding-block:7px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.rights-header b{color:var(--mint)}
+.rights-line label{display:grid;place-items:center;min-height:37px;cursor:pointer;margin:0}
+.rights-line input{accent-color:var(--mint);width:16px;height:16px;margin:0}
+.rights-line.tool-off span{color:var(--muted)}
+.routing-panel{flex-basis:100%;min-width:0;display:grid;gap:6px}
+.work-search{border-top:1px solid var(--line);padding-top:10px}
+.work-search summary{font-size:13px;color:var(--body)}
+.work-search summary svg{width:16px}
+.work-search summary::after,.tool-editor summary::after{content:'⌄';color:var(--muted)}
+.work-search[open] summary::after,.tool-editor[open] summary::after{transform:rotate(180deg)}
+.work-search .label{display:grid;gap:5px;margin:10px 0}
+.tool-preview,.route-line,.assigned-tools,.access-panel{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
+.route-line,.assigned-tools{border-radius:8px;padding:5px 9px;font-size:12px;background:var(--soft);color:var(--body);overflow-wrap:anywhere}
+.route-line b{color:var(--mint);font-weight:600}
+.assigned-tools{margin:4px 0}
+.access-panel{gap:10px;overflow-wrap:anywhere;white-space:normal;max-height:30vh;overflow:auto}
+.access-panel button{margin-left:auto}
+.meeting-note:has(.access-panel){max-height:none;white-space:normal}
+@media(max-width:500px){.rights-line{padding-inline:6px;font-size:12px;grid-template-columns:minmax(0,1fr) 18% 22% 18%}.rights-header{font-size:11px}.config-options .tool-content{gap:9px}}
+
+.delivery-heading{display:flex;align-items:center;gap:10px;flex:1 0 100%;flex-wrap:wrap}
+.delivery-heading h3{margin:0}
+.delivery-heading button{margin-left:auto}
+.delivery-heading small{flex:0 1 auto}
+.delivery-grid{display:grid;flex:1 0 100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.delivery-choice .delivery-grid label{display:flex;flex-wrap:nowrap;gap:8px;cursor:pointer;padding:9px 11px;min-width:0;border:1px solid var(--line);border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+.delivery-grid label:hover,.delivery-grid label:focus-within{border-color:var(--mint)}
+.delivery-grid label:has(:checked){border-color:var(--mint);color:var(--mint);background:color-mix(in srgb,var(--mint) 6%,transparent);font-weight:600}
+.delivery-grid input{width:15px;height:15px;flex-shrink:0;margin:0;accent-color:var(--mint)}
+.file-list{display:grid;gap:0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;margin-block:12px}
+.file-list .delivery-heading{margin-bottom:10px}
+.file-row{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:12px 0;flex-wrap:wrap}
+.file-row:last-child{padding-bottom:0}
+.file-row>div{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.file-row small{display:block;margin:3px 0;overflow-wrap:anywhere}
+.file-type{color:var(--mint);font-size:11px;background:var(--soft);border-radius:8px;padding:10px 4px;min-width:48px;text-align:center;font-weight:700}
+.file-row button{margin-left:auto}
+.delivery-choice{container-type:inline-size}
+@container(max-width:740px){.delivery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.delivery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.delivery-choice .delivery-grid label{padding:8px;gap:5px;font-size:12px}.file-row{gap:8px}.file-list{padding:10px}}

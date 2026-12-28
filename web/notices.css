@@ -1,0 +1,59 @@
+/* Completion reminders */
+.notice-bell{position:relative;padding:8px}
+.notice-bell svg.lucide{width:18px;height:18px}
+#notice-count{position:absolute;right:-4px;top:-4px;text-align:center;min-width:18px;padding:0 4px;border-radius:12px;background:var(--mint);color:white;font:600 11px/18px "Segoe UI",sans-serif;box-shadow:0 0 0 2px white}
+#notice-pop:not([hidden]){position:fixed;top:65px;right:18px;z-index:22;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--accent-line);box-shadow:0 6px 24px #203c5a1f;border-radius:12px;padding:12px 14px;pointer-events:none}
+/* Keep completion alerts away from page actions and the fixed composer. */
+body:has(footer:empty) #notice-pop:not([hidden]){top:auto;bottom:18px}
+#notice-pop button{pointer-events:auto}
+#notice-pop small,.notice-option small{display:block;font-size:12px;line-height:1.55;margin-top:2px}
+.notice-success{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--mint);flex-shrink:0}
+.notice-success svg.lucide{width:19px;height:19px}
+#notice-pop [data-a=noticeOpen],#notice-pop [data-a=notices]{color:var(--mint);font-weight:600}
+#notice-list{max-height:52vh;overflow:auto;display:grid;gap:6px}
+.notice-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:9px;border:1px solid var(--line)}
+.notice-row.unread{background:#f5fcfa;border-color:var(--accent-line)}
+.notice-dot{align-self:start;width:8px;height:8px;margin-top:8px;border-radius:50%;background:var(--control)}
+.unread .notice-dot{background:var(--mint)}
+.notice-row p{margin:3px 0;overflow-wrap:anywhere;color:var(--body);font-size:13px}
+.notice-row small{font-size:12px}
+.notice-options{border:1px solid var(--line);border-radius:10px}
+.notice-option{display:flex;align-items:center;gap:13px;padding:14px 16px;cursor:pointer}
+.notice-option+.notice-option{border-top:1px solid var(--line)}
+.notice-option>span{flex:1}
+.notice-option svg{color:var(--mint)}
+.notice-option:has(:disabled){opacity:.65;cursor:default}
+.notice-option input[type=checkbox]{appearance:none;border:0;cursor:inherit;width:36px;height:21px;border-radius:12px;padding:3px;background:#a2adba;flex-shrink:0}
+.notice-option input[type=checkbox]::before{content:"";display:block;width:15px;height:15px;background:white;border-radius:50%;box-shadow:0 1px 3px #203c5a33}
+.notice-option input[type=checkbox]:checked{background:var(--mint)}
+.notice-option input[type=checkbox]:checked::before{transform:translateX(15px)}
+#notice-sample{padding:10px 13px;color:var(--mint-strong);border-radius:9px;background:var(--tint)}
+@media(max-width:900px){
+ #top{gap:6px}
+}
+@media(max-width:580px){
+ #notice-pop:not([hidden]){right:12px;gap:5px;padding:10px}
+ .notice-option{padding:12px 9px;gap:9px}
+ #top{gap:3px;min-width:0}
+ header{gap:6px}
+ #top select{max-width:92px;min-width:0}
+ #top .danger{padding:6px}
+}
+@media(max-width:385px){
+ #top .danger span{display:none}
+}
+@media(forced-colors:active){
+ .notice-option input[type=checkbox]{appearance:auto}
+ .notice-option input[type=checkbox]::before{display:none}
+}
+.notice-attention{background:var(--soft);color:var(--gold)}
+.chime-picker{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);padding:11px 16px;background:var(--nav);border-block:1px solid var(--line)}
+.chime-picker button{padding:5px 9px;font-size:12px}
+.chime-picker small{font-size:12px}
+#chime-name{overflow-wrap:anywhere;font-size:13px}
+#chime-status:empty{display:none}
+#chime-status{color:var(--gold)}
+dialog form:has(.chime-picker){grid-template-columns:minmax(0,1fr)}
+dialog:has(.chime-picker) .notice-option{padding-block:10px}
+@media(max-height:840px){dialog:has(.chime-picker){padding-block:14px}dialog form:has(.chime-picker){gap:8px}dialog:has(.chime-picker) .notice-option{padding-block:7px}}
+

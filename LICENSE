@@ -1,0 +1,60 @@
+AI Nexus 源码公开许可证 1.0
+AI Nexus Source Available License 1.0
+
+版权 © 2026 AI Nexus 项目各著作权人。保留未明确授予的权利。
+
+Copyright © 2026 AI Nexus copyright holders. All rights not expressly granted are reserved.
+
+中文条款
+
+1. 适用范围
+本许可适用于本仓库中著作权人有权按本许可授权的 AI Nexus 代码、文档及原创资源，统称“软件”。以下限制同样适用于包含软件全部或实质性部分的修改版和衍生版本。第三方组件、模型、字体、图标及其他独立许可的材料遵循各自条款。本许可不授予商标权或官方背书。
+
+2. 免费使用与修改
+在遵守本许可的前提下，著作权人授予任何个人或组织全球性、非独占、免许可费的权利，以使用、运行、复制、研究、修改软件及制作衍生版本。允许个人执业、企业内部部署及营利性工作。你可以出售或交付借助软件制作的报告、代码、设计等独立成果，也可以为提供专业服务收费，只要客户取得的是成果或专业服务，而非软件本身或其功能的商业访问权。本许可不限制未包含软件实质性部分的独立成果，也不保证你拥有第三方内容或模型输出的权利。
+
+3. 免费分发
+允许免费分享原版或修改版的源码和可执行文件。分发时须随附本许可全文，保留原有版权、署名和第三方许可声明，清楚标明实质性修改，不得暗示修改版由原项目发布或认可。接收者依本许可直接获得相应权利。不得取消本许可对软件商业化的限制。
+
+4. 需事先书面授权的行为
+未经相关权利人事先书面许可，不得直接或间接将软件本身作为商品或服务向第三方商业提供，包括：
+（a）出售、出租、收费许可或收费分发软件；
+（b）通过订阅、会员、按量计费、广告变现或其他对价向第三方提供软件功能、托管实例或接口；
+（c）将软件实质性部分集成、捆绑到对外销售的产品或付费服务中，或以收费交付定制版本、换名版本、贴牌版本等形式进行商业化。
+更换名称、界面或收费名目不改变本条的适用。仅收取独立培训、安装或维护的人工费用，且不对软件、修改版交付或访问权收费，不受本条限制。
+
+5. 权利保留与终止
+著作权归各自权利人所有。除明确授权外，不授予其他权利。本许可不限制适用法律赋予且不得排除的权利。违反本许可时，本许可授予违规者的权利自动终止。另行签署的书面授权在其明确约定的范围内优先适用。
+
+6. 免责声明
+在法律允许的最大范围内，软件按现状提供，无任何明示或默示保证。著作权人和贡献者不对使用或无法使用软件造成的损失承担责任。法律禁止排除或限制的责任除外。
+
+7. 文本
+中英文内容旨在表达相同条款。如有歧义，在适用法律允许的范围内以中文为准。
+
+English terms
+
+1. Scope
+This license covers the AI Nexus code, documentation and original assets in this repository that the copyright holders may license under these terms (the “Software”). The restrictions below also apply to modifications and derivative versions containing all or a substantial part of the Software. Third-party components, models, fonts, icons and separately licensed materials remain subject to their own terms. No trademark rights or endorsement are granted.
+
+2. Free use and modification
+Subject to these terms, the copyright holders grant any person or organization a worldwide, non-exclusive, royalty-free license to use, run, copy, study, modify and create derivative versions of the Software. Professional use, internal business deployment and work for profit are permitted. You may sell or deliver independent outputs such as reports, code and designs made with the Software, and charge for professional services, provided customers receive the outputs or professional services rather than the Software or commercial access to its functionality. This license does not restrict independent outputs that contain no substantial part of the Software or guarantee rights to third-party content or model outputs.
+
+3. Free redistribution
+You may share original or modified source code and binaries free of charge. Include this entire license, preserve copyright, attribution and third-party notices, identify substantial changes, and do not imply official release or endorsement of a modified version. Recipients receive rights directly under these terms. You may not remove the restrictions on commercializing the Software.
+
+4. Prior written permission
+Without prior written permission from the relevant rights holders, you may not directly or indirectly commercialize the Software itself as a product or service for third parties. This includes
+(a) selling, renting, licensing for a fee or charging for distribution of the Software,
+(b) providing its functionality, hosted instances or APIs to third parties through subscriptions, memberships, metered fees, advertising revenue or other consideration, and
+(c) integrating or bundling a substantial part of the Software into products sold or paid services offered to others, or charging for delivery of customized, renamed or white-label versions.
+Changing the name, interface or billing description does not avoid this clause. Charging solely for independent training, installation or maintenance labor is allowed if there is no charge for the Software, delivery of a modified version or access.
+
+5. Reserved rights and termination
+Each rights holder retains ownership. No other rights are granted. Non-waivable statutory rights are unaffected. A breach automatically terminates the rights of the party in breach under this license. A separately executed written authorization prevails within its express scope.
+
+6. Disclaimer
+To the fullest extent permitted by law, the Software is provided as is, without express or implied warranties. Copyright holders and contributors are not liable for losses resulting from use or inability to use the Software, except where liability cannot lawfully be excluded or limited.
+
+7. Language
+Both texts are intended to express the same terms. In case of ambiguity, the Chinese text controls to the extent permitted by applicable law.

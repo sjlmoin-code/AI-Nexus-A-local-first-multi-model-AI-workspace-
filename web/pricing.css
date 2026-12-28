@@ -1,0 +1,70 @@
+.api-url{overflow-wrap:anywhere}
+.key-access,.quote-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;min-width:0}
+.key-access{grid-template-columns:minmax(0,1fr) minmax(190px,34%)}
+.key-portal{display:grid;gap:6px;min-width:0;font-size:13px;color:var(--body)}
+.key-portal>div{display:flex;border-radius:6px;border:1px solid var(--accent-line);background:#f3fbf8;min-width:0}
+.key-portal a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;color:var(--mint-strong);font-size:13px;text-decoration:none;min-width:0;min-height:38px;line-height:1.3;border-radius:5px;font-weight:600;text-align:center}
+.key-portal a+a{border-left:1px solid var(--accent-line)}
+.key-portal a>span{overflow-wrap:anywhere}
+.key-portal a svg{height:14px;width:14px}
+.key-portal a:hover,.key-portal a:focus-visible{background:var(--tint);text-decoration:underline}
+.rates-details .label[hidden]{display:none}
+.rates-details .quote-options:has([hidden]){grid-template-columns:minmax(0,1fr)}
+.rate-preview{margin:10px 0 6px;font-size:12px;font-weight:600;color:var(--mint-strong);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rate-help{display:block}
+.fx-tools:not([hidden]){display:flex;align-items:center;gap:8px;margin:7px 0 10px;justify-content:space-between}
+.fx-status{line-height:1.55;min-width:0;overflow-wrap:anywhere}
+.fx-status.failed{color:var(--gold)}
+.fx-status a{color:var(--mint-strong);text-decoration:underline;text-underline-offset:2px}
+.fx-refresh{flex:none;padding:3px 8px;font-size:12px;gap:5px;border-color:var(--accent-line);color:var(--mint-strong)}
+.fx-refresh svg.lucide{width:13px;height:13px}
+.fx-refresh:disabled{cursor:progress}
+@media(prefers-reduced-motion:no-preference){
+ .fx-refresh:disabled svg{animation:fx-spin 1s linear infinite}
+ @keyframes fx-spin{to{transform:rotate(1turn)}}
+}
+@media(max-width:430px){
+ .fx-tools:not([hidden]){align-items:flex-start;flex-wrap:wrap;gap:5px}
+}
+@media(max-width:560px){
+ .key-access,.quote-options{grid-template-columns:minmax(0,1fr);gap:8px}
+ .rates-details .rates{gap:6px}
+ .rates-details .rates input{padding-inline:6px}
+}
+
+/* Keep the connection essentials in view when editing a saved profile. */
+dialog:has(.config-editor){width:676px;padding:20px 24px}
+dialog:has(.config-editor) form,.config-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.config-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:16px}
+.config-source{align-items:start}
+.config-endpoint{display:grid;min-width:0;gap:6px}
+.config-editor .config-pair .label,.config-editor .picker-title label,.config-editor .key-access .label{color:var(--text);font-weight:600}
+.config-editor input,.config-editor select,.config-provider{font-size:14px;font-weight:400;color:var(--body)}
+.config-editor input:not([type=checkbox]),.config-editor select,.config-provider{height:40px;line-height:1.35}
+.config-editor .config-endpoint .label,.config-editor .model-picker{grid-template-rows:22px auto}
+.config-provider{border-radius:6px;background:var(--nav);border:1px solid var(--line);padding:9px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.config-editor .config-safety{display:flex;align-items:flex-start;gap:6px;margin-top:-5px}
+.config-safety svg{color:var(--mint);margin-top:2px}
+.config-editor .key-access+small{margin-top:-8px}
+.config-editor .config-options{border:1px solid var(--line);border-radius:9px;min-width:0}
+.config-options>details{border:none;border-radius:0;padding:0 14px}
+.config-options>details+details{border-top:1px solid var(--line)}
+.config-options>details[open]{padding-bottom:13px}
+.config-options>details>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;padding:11px 0;color:var(--body);line-height:1.45;font-weight:600}
+.config-options>details>summary>svg,.config-options>details>summary:hover{color:var(--mint)}
+.config-options>details>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:-3px 3px 0 4px}
+.config-options>details[open]>summary::after{transform:rotate(225deg);margin-top:3px}
+.config-options>details>summary>span{margin-right:auto}
+.config-options>details>.stack{margin-top:0}
+.rate-overview{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rate-overview b{font-weight:600;color:var(--mint-strong)}
+.rate-overview.attention{color:var(--gold)}
+.rates-details[open] .rate-overview{display:none}
+@media(max-width:660px){
+ dialog:has(.config-editor){padding:15px;max-height:96dvh}
+ .config-pair,.config-editor .key-access{grid-template-columns:minmax(0,1fr);gap:10px}
+ dialog:has(.config-editor) form,.config-editor{gap:10px}
+ .config-options>details{padding-inline:10px}
+ .config-options>details>summary{gap:6px}
+ .config-options>details>summary>small:not(.rate-unit){order:1;width:100%;padding-left:22px}
+}
