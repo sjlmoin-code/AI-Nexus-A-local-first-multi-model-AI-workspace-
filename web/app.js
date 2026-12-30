@@ -29,8 +29,10 @@ function polish(){
 }
 let tid;
 function toast(msg){clearTimeout(tid);let t=$('#toast');(dlg.open?dlg:document.body).append(t);t.textContent=msg;tid=setTimeout(()=>t.textContent='',5000)}
-async function api(op,b={}){
- const r=await privacyFetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':$('meta[name=nexus-token]').content},body:JSON.stringify(b)});
+async function api(op,b={},keepalive=false){
+ if(op==='create'||(op==='save'&&b.kind==='schedule'&&b.spec))b={...b,spec:{...b.spec,...NexusLocale.outputSettings()}};
+ if(op==='privacy-chat')b={...b,...NexusLocale.outputSettings()};
+ const r=await privacyFetch('/api/'+op,{keepalive,method:'POST',headers:{'Content-Type':'application/json','X-Nexus':$('meta[name=nexus-token]').content},body:JSON.stringify(b)});
  const j=await r.json();if(j.review)privacyQueue();if(!r.ok)throw Error(j.error||'服务拒绝请求'); return j.value
 }
 // API portals, pricing references and rendered replies share the same click
@@ -61,7 +63,7 @@ function modal(t,html,submit,save='保存',wide=false){
    const f=ev.target,a=Object.fromEntries(new FormData(f));
    for(const el of f.querySelectorAll('[type=checkbox]'))a[el.name]=el.checked;
    ev.submitter?.setAttribute('disabled','');
-   try{if(await submit(a)!==false)closeDialog()}catch(err){toast(err.message)}finally{ev.submitter?.removeAttribute('disabled')}
+   try{if(await submit(a)!==false)closeDialog()}catch(err){toast(err.message)}finally{ev.submitter?.removeAttribute('disabled');draftStore.queue()}
  }
 }
 function closeDialog(){if($('#toast'))document.body.append($('#toast'));dlg.close();dlg.replaceChildren()}
@@ -223,7 +225,7 @@ function compose(){
  const seatCard=(s,i)=>{
    const m=model(s.model);
    s.side=s.side||(i%2?'con':'pro');
-   const status=m.ready?s.model==='mock'?'本地模拟':'就绪':s.model?'待配置':'请选择模型';
+   const status=s.model?modelHealth(m):'<small>请选择模型</small>';
    return `<div class="card seat" data-i="${i}">
    <div class="identity">${avatar(String.fromCharCode(65+i),i)}
    <select data-model-picker class="modelsel" name="model" aria-label="席位模型">${s.model?'':'<option value="" selected>请选择模型</option>'}${groupedOptions(s.model)}</select>
@@ -232,7 +234,7 @@ function compose(){
    <div class="row seat-options">${duel?`<select class="side-select ${s.side}" aria-label="初始立场" name="side">${opts({pro:'正方',con:'反方'},s.side)}</select>`:''}
    <span title="不向本席提供个人立场、理由和授权资料">${check('blind','屏蔽个人资料',s.blind)}</span>
    ${m.type==='deepseek'?check('thinking','思考模式',s.thinking):''}
-   <small><i class="dot ${m.ready?'ok':'paused'}"></i>${status}</small></div></div>`
+   ${status}</div></div>`
  };
  const sameModel=new Set(d.seats.map(s=>JSON.stringify([model(s.model).base_url,model(s.model).model]))).size===1;
  const hint=d.seats.some(s=>!model(s.model).ready)?'所选席位未就绪，请先配置或更换模型':
@@ -248,14 +250,14 @@ function compose(){
   ${btn('outputControl','输出控制','sliders-horizontal','bare')}${btn('limits','费用与时限','wallet','bare')}
  </div><small>可选</small></div></div>
  <div class="mode" role="group" aria-label="讨论方式">${modes.map(([id,t,sub,i])=>`<button type="button" data-a="mode" data-v="${id}" class="${d.mode===id?'on':''}" aria-pressed="${d.mode===id}" title="${sub}">${icon(i)}<span><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div>
- ${limits}${work?deliveryOptions(d):''}
  <div class="row discussion-people"><h2>参与者</h2>${badge(d.seats.length+' / 8')}<div class="space"></div>
  ${btn('kitShelf','选择团队','users','bare','teams')}${btn('roles','管理角色','contact-round','bare')}${duel||d.seats.length>=8?'':btn('add','添加模型','plus',d.seats.length?'':'primary')}</div>
  <small id="meeting-note" class="gold" role="status" hidden></small>
  <div class="seatgrid${duel?' split-seats':''}">
  ${duel?sideHeader('pro','正方')+sideHeader('con','反方'):''}
  ${d.seats.map(seatCard).join('')}</div>
- <div class="row discussion-hint"><small>${icon('info')}${d.seats.length?hint:duel?'在正方和反方分别添加模型，每方至少一位。':'点击「添加模型」选择参与者，可一次选择多个。'}</small>${btn('page','模型使用','panels-top-left','bare','use')}</div></div>`);
+ <div class="row discussion-hint"><small>${icon('info')}${d.seats.length?hint:duel?'在正方和反方分别添加模型，每方至少一位。':'点击「添加模型」选择参与者，可一次选择多个。'}</small>${btn('page','模型使用','panels-top-left','bare','use')}</div>
+ ${limits}${work?deliveryOptions(d):''}</div>`);
  positionSeats(d);
  $('.discussion').addEventListener('input',()=>clearDraftUndo(d),true);
  $('#question').oninput=ev=>{d.question=ev.target.value;ev.target.setCustomValidity('')};
@@ -282,7 +284,7 @@ function compose(){
    }
  });
  foot.innerHTML=`<div class="discussion-actions">
- <div class="discussion-start"><small>Ctrl + Enter</small>${btn('start',duel?'开始辩论':'开始讨论','arrow-up-right','primary')}</div></div>`;
+ <div id="start-cost" aria-live="polite"></div><div class="discussion-start"><small>Ctrl + Enter</small>${btn('start',duel?'开始辩论':'开始讨论','arrow-up-right','primary')}</div></div>`;
  overview()
 }
 function streamView(){
@@ -297,10 +299,10 @@ function taskView(){
  let label=x=>!x?'':anonymous?'席位 '+x.id:`${x.id} · ${model(x.model).name}`;
  let controls=`${stateTag(T.status)}${active?btn('pause','暂停','pause'):!finished&&!ended&&!s.confirm?btn('resume',T.status==='failed'?'重试':'恢复','play'):''}${deb&&!ended&&!finished?btn('finish','结束讨论','square'):''}${!ended&&!finished?btn('cancel','取消任务','x','bare'):''}`;
  let heading=`<div class="row">${deb?btn('page','讨论记录','arrow-left','bare','list'):''}${badge(kindName[T.kind])}${controls}<div class="space"></div>${active?btn('outputControl','输出控制','sliders-horizontal','bare'):finished?btn('exportAll','导出全文','download'):''}${deb&&d.anonymous!==false&&finished?btn('reveal',showIdentity?'隐藏身份':'揭示身份','eye','bare'):''}</div><h2 translate="no">${e(T.question)}</h2>${T.error?`<div class="item gold">${e(T.error)}</div>`:''}${!finished?meter(T.progress):''}`;
- let usage=T.usage,taskCost=usage.reduce((a,b)=>a+(b.amount??b.hold??0),0),tokens=usage.reduce((a,b)=>a+(b.input_tokens||0)+(b.output_tokens||0),0);
+ let usage=T.usage,taskCost=usageTotals(T).used,tokens=usage.reduce((a,b)=>a+(b.input_tokens||0)+(b.output_tokens||0),0);
  right.innerHTML=(deb?box(`参与席位 · 第 ${s.round||0} 轮`,seats.map(x=>`<div class="row">${seatMark(T,x.id,x.model)}<div><b ${anonymous?'':'translate="no"'}>${e(label(x))}</b><br><small>${e(anonymous?'匿名评审':x.role)} · ${x.blind?'盲评':'知情'}</small></div><div class="space"></div>${!ended?btn('seat','','ellipsis','bare',x.id,'调整席位'):''}</div><hr>`).join('')+(!ended?btn('invite','添加席位','plus','bare'):'')+(seats.some(x=>x.model==='mock')?'<p class="gold">包含离线演练</p>':new Set(seats.map(x=>JSON.stringify([model(x.model).base_url,model(x.model).model]))).size<2?'<p class="gold">同一模型配置</p>':''),'users')+
  box('讨论摘要', [['模型共识',s.consensus],['待解决争议',s.disagreements],['待核实',s.pending],['本人认可',s.accepted?[s.accepted]:[]],['最终行动',s.decision?[s.decision]:[]],['实际引用',(s.memories||[]).map(x=>x.title)]].map(([k,rows])=>`<small>${k}</small><p ${rows?.length?'translate="no"':''}>${e(rows?.join('；')||'暂无')}</p>`).join(''),'notebook-tabs'):'')+
- box('任务统计',`${meter(T.progress)}<div class="row between"><span>已完成</span>${T.progress}%</div><p>已记录 Token　${tokens}</p><p>调用次数　${usage.length}</p><p>API 占用　${money(taskCost)}</p><small>订阅调用费用单列。未知用量未计入 Token。</small>`,'activity')+budget();
+ box('任务统计',`${meter(T.progress)}<div class="row between"><span>已完成</span>${T.progress}%</div><p>已记录 Token　${tokens}</p><p>调用次数　${usage.length}</p><p>API 占用　${money(taskCost)}</p>${btn('showUsage','费用明细','receipt','bare',T.id)}<small>订阅调用费用单列。未知用量未计入 Token。</small>`,'activity')+budget();
  let content='';
  if(deb){
   content=`<div class="row"><div class="seg">${[['history','发言记录'],['compare','并列对照'],['report','决策报告']].map(([k,t])=>btn('tab',t,'',tab===k?'on':'',k)).join('')}</div><div class="space"></div>${btn('verify','核查证据','search','bare')}${s.report?btn('exportReport','导出','download','bare')+btn('archive','归档','archive','bare'):''}</div>`;
@@ -346,8 +348,8 @@ function taskView(){
   if(!anonymous)decorateModelPicker($('#target'),id=>model(seats.find(x=>x.id===id)?.model))
  }else foot.innerHTML=(T.kind==='agent'?btn('page','返回模型使用','arrow-left','','use'):btn('page','返回任务列表','list','','jobs'))+`<div class="space"></div>`+(finished?btn('rate','评价本次任务','star','',current):'');
 }
-async function reload(full=false){
- Object.assign(S,await api('snapshot',{full}));refreshTop();syncNotices()
+async function reload(full=false,with_drafts=false){
+ Object.assign(S,await api('snapshot',with_drafts?{full,with_drafts}:{full}));refreshTop();refreshHealth();syncNotices()
 }
 let lastPaintRequest=0,nextRequest=0;
 async function refreshTask(force=false){
@@ -359,10 +361,9 @@ async function refreshTask(force=false){
  // A freshly branched discussion may not have reached the jobs snapshot yet.
  if(force)page=({chat:'chat',agent:'agent',debate:'list',meeting:'list'})[t.kind]||'jobs';
  if(t.status!=='completed')showIdentity=false;
- T=t;recordProbe(t);for(let ev of t.events){if(ev.id<=seen)continue;let v=ev.body;seen=ev.id;if(ev.kind==='start')streams[v.key]={seat:v.seat,text:''};if(ev.kind==='delta'&&streams[v.key])streams[v.key].text+=v.text;if(ev.kind==='end')delete streams[v.key]}
+ T=t;for(let ev of t.events){if(ev.id<=seen)continue;let v=ev.body;seen=ev.id;if(ev.kind==='start')streams[v.key]={seat:v.seat,text:''};if(ev.kind==='delta'&&streams[v.key])streams[v.key].text+=v.text;if(ev.kind==='end')delete streams[v.key]}
  if(!['running','queued'].includes(T.status))streams={};
- if(t.status==='completed')for(const u of t.usage)if(['estimated','subscription','local'].includes(u.status))model(u.model_id).verified=true;
- let sig=JSON.stringify([t.updated,t.progress,t.status,t.state.history?.length,Object.values(t.state.duels||{}).map(d=>d.count),t.usage.length,t.error,t.state.phase,t.floor?.phase,t.floor?.seq,t.floor?.ready,t.floor?.posts?.length]);
+ let sig=JSON.stringify([t.updated,t.progress,t.status,t.state.history?.length,Object.values(t.state.duels||{}).map(d=>d.count),t.usage.map(u=>[u.status,u.amount,u.hold]),t.error,t.state.phase,t.floor?.phase,t.floor?.seq,t.floor?.ready,t.floor?.posts?.length]);
  if(force||signature!==sig){
   let bottom=body.scrollHeight-body.scrollTop-body.clientHeight<70,top=body.scrollTop;
   let focused=$('#reply')&&document.activeElement===$('#reply'),pos=$('#reply')?.selectionStart,end=$('#reply')?.selectionEnd;
@@ -432,7 +433,9 @@ async function act(a,v,el){
    if(!S.jobs.some(working)&&!askUser('将取消所有项目中已暂停的任务，并停用全部定时计划。确定继续？'))return;
    await api('stop');await reload(true);if(current)await refreshTask(true);else paint();toast('已停止所有任务并禁用定时计划');return;
   case 'context':return context(v);
-  case 'limits':return modal('费用与时限',common(d),x=>{clearDraftUndo(d);Object.assign(d,x);paint()});
+  case 'showUsage':if(T?.id===v){modal('费用明细',usagePanel(T),null,'',true);dlg.querySelector('details').open=true}return;
+  case 'costDetails':
+  case 'limits':return modal('费用与时限',billingBreakdown(d)+common(d),x=>{clearDraftUndo(d);Object.assign(d,x);paint()});
   case 'example':return suggestion.accept();
   case 'shuffleExample':return suggestion.shuffle();
   case 'outputControl':return outputControl.open();
@@ -509,7 +512,7 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('keydown',ev=>{if(!ev.defaultPrevented&&!dlg.open&&!ev.isComposing&&ev.key==='Enter'&&ev.ctrlKey)$(page==='home'?'[data-a=homeSend]':current&&T?.kind==='chat'?'[data-a=say]':current?'[data-a=send]':page==='chat'?'[data-a=askFirst]':'[data-a=start]')?.click()});
 async function boot(){
  try{
- S={};await reload(true);initialize();if(!openSection())paint();setInterval(clock,1000);
+ S={};await reload(true,true);initialize();draftStore.restore(S.draft_store);delete S.draft_store;if(!openSection())paint();setInterval(clock,1000);
  let tick=0;
  setInterval(async()=>{
  if(busy)return;busy=true;

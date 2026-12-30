@@ -113,9 +113,10 @@ const currentField=x=>x.password?field('current','当前启动密码','','passwo
 async function privacyAction(a,v){
  if(a==='privacyChat')return privateChat(v);
  const x=await api('privacy-info');
+ if(a==='privacyDrafts')return draftStore.options(x);
  if(a==='privacyLock'){
   if(!x.password){await privacyAction('privacy');return toast('请先启用启动密码')}
-  await api('privacy-lock');return privacyHide()
+  await draftStore.flush();await api('privacy-lock');return privacyHide()
  }
  if(a==='privacyCipher'){
   modal(x.encrypted?'关闭数据库加密':'开启数据库加密',`<p>${x.encrypted?'当前数据库将转换为普通 SQLite 文件。':'使用 SQLCipher 加密当前数据库和以后的数据库备份。密钥由当前 Windows 账户保护，请保留 data/database.dpapi。重装系统前请导出迁移包。'}</p>
@@ -133,7 +134,7 @@ async function privacyAction(a,v){
      if(f.size>512*1024**2)throw Error('迁移包超过 512 MB');
      const reader=new FileReader();
      b.content=await new Promise((ok,no)=>{reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=()=>no(Error('文件读取失败'));reader.readAsDataURL(f)});
-     await api('privacy-import',b);location.reload()
+     await draftStore.flush();await api('privacy-import',b);location.reload()
     }else{
      if(b.repeat!==b.passphrase)throw Error('两次迁移密码不一致');
      const content=await api('privacy-export',b);
@@ -147,6 +148,7 @@ async function privacyAction(a,v){
  modal('数据与隐私',`<div class="privacy-stats">${metrics.map((m,i)=>`<div><small>${m}</small><strong>${values[i]}</strong></div>`).join('')}</div>
  <div class="privacy-grid">
  <section class="stack"><h3>${icon('shield-check')}访问保护</h3>
+ <div class="row">${btn('privacyDrafts','本机草稿','notebook-pen')}</div>
  ${check('password','启用启动密码',x.password)}
  <div id="privacy-secret" class="stack">${field('new',x.password?'新密码（留空保持原密码）':'设置密码（至少 10 个字符）','','password','minlength="10" maxlength="256" autocomplete="new-password"')}
  ${field('repeat','再次输入密码','','password','autocomplete="new-password"')}
@@ -175,7 +177,7 @@ async function privacyAction(a,v){
  <small>请先保存修改，再打开其他操作。</small></section></div>${currentField(x)}`,async b=>{
   if(b.password&&(b.new!==b.repeat||(!x.password&&!b.new)))throw Error('请输入一致的启动密码');
   b.idle=b.password&&b.auto?Number(b.minutes):0;
-  await api('privacy-save',b);
+  await draftStore.flush();await api('privacy-save',b);
   if(b.password||x.password)return privacyHide();
   toast('数据与隐私设置已保存')
  },'保存设置',true);

@@ -10,7 +10,7 @@
 .home-chip{max-width:min(200px,100%);border-radius:20px;padding:3px 8px 3px 4px;background:var(--soft)}
 .home-chip svg:last-child{width:14px;height:14px}
 .home-composer.is-over{outline:2px dashed var(--mint);background:var(--tint)}
-.landing .start-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.landing .start-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .landing .start-link{padding:15px 12px;gap:10px}
 .landing .start-link>svg{display:none}
 .delivery-choice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-radius:12px}

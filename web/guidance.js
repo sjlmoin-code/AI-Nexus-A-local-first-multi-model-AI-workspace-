@@ -1,6 +1,6 @@
 'use strict';
 
-// In-memory only. Keep private context in the project and team that supplied it.
+// Keep draft context in the project and team that supplied it.
 const fromHome=new WeakMap(),parkedDiscussions=new Map(),draftUndo=new WeakMap(),customSpeechLimit=new WeakSet();
 function changeDraftProject(id){
  if(id===project)return;
@@ -53,6 +53,7 @@ function submittedDraft(owner,team,d,snapshot){
   if(local&&draft===d)draft=blankDiscussion();
   if(parked?.draft===d)parkedDiscussions.delete(owner)
  }
+ draftStore.flush()
 }
 function meetingProblem(d){
  if(!d.seats.length)return {message:'请选择模型',target:'[data-a=add]'};
@@ -70,10 +71,10 @@ function meetingPreview(d){
  const plan=previewTools(d);
  const extra=d.mode==='work'?plan.calls:0;
  const count=valid?(duel?n*2:n+extra):'—';
-  updateEstimate(d,count);
+ updateEstimate(d,count,plan);
  const problem=meetingProblem(d)||plan.issue;
  const start=$('footer [data-a=start]');
- if(start)start.disabled=!d.seats.length||!!plan.issue||duel&&!!problem;
+ if(start){start.disabled=!!problem||!valid;start.dataset.disabled=String(start.disabled)}
  const estimate=$('#meeting-calls'),note=$('#meeting-note');
  if(estimate)estimate.textContent=d.seats.length?count:'—';
  if(note){

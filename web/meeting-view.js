@@ -338,6 +338,7 @@ const {meetingView,meetingStream,meetingActions,meetingPlain}=(()=>{
   const mode=duel?'辩论':room.mode==='work'?'Work':'Chat';
   patch(root.querySelector('.meeting-stats'),`<b>${mode}</b>${stateTag(t.status)}<small>${count} · ${progress}%</small>
    <small title="自创建起的时间"><span>用时</span> ${elapsed(t)}</small>
+   ${costButton(t)}
    ${speaking?'<small class="live-speaker mint"><span>正在发言</span> <b translate="no">'+e(speaking.id+' · '+member(t,speaking).name)+'</b></small>':''}
    ${pending.length?'<small><span>'+(['chat','duel'].includes(s.phase)&&!ended?'待回复':'未回复')+'</span> '+pending.map(x=>'@'+e(x)).join(' ')+'</small>':''}
    ${currentPhase&&currentPhase!==mode&&!ended?'<small class="mint">'+e(currentPhase)+'</small>':''}`);
@@ -480,7 +481,7 @@ const {meetingView,meetingStream,meetingActions,meetingPlain}=(()=>{
   polish();el.scrollTop=pinned&&followEnabled()?el.scrollHeight:previous
  }
  function history(t,seat='',stars=false){
-  const usage=t.usage||[],cost=usage.reduce((n,x)=>n+(x.amount??x.hold??0),0);
+  const usage=t.usage||[],cost=usageTotals(t).used;
   const tools=seat?identity(t,t.spec.seats.find(x=>x.id===seat)):`<small>调用次数</small><b>${usage.length}</b><small>API 占用</small><b>${money(cost)}</b>`;
   modal('发言记录',`<div class="row">${tools}<div class="space"></div>
     ${seat?btn('meetingHistory','全部发言','history','',t.id):t.status==='completed'?btn('meetingExport','导出全文','download','',t.id):''}</div>

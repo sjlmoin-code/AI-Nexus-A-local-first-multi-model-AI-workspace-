@@ -29,8 +29,8 @@ function disconnectedPanel(){
  <div class="row">${btn('newModel','添加模型','plus','primary','chat')}${page==='use'?'':btn('page','模型使用','panels-top-left','bare','use')}</div></section>`
 }
 function connectionRows(rows){
- return rows.map(m=>`<div class="item row">${!m.enabled?modelHealth(m):''}
- <div class="space"><b translate="no">${e(modelTitle(m))}</b><br><small>${e([classNames[m.category],m.provider,m.version||m.model,m.status].filter(Boolean).join(' · '))}</small></div>
+ return rows.map(m=>`<div class="item row">${modelHealth(m)}
+ <div class="space"><b translate="no">${e(modelTitle(m))}</b><br><small>${e([classNames[m.category],m.provider,m.version||m.model].filter(Boolean).join(' · '))}</small></div>
  ${btn('configure','查看配置','settings','',m.id)}${deleteModelButton(m)}</div>`).join('')
 }
 function connections(){
@@ -111,7 +111,7 @@ function configure(id='new',category='chat',kind='deepseek',copy=null){
    const provider=adding?field('type','供应商',kind,Object.fromEntries(Object.entries(providerNames).filter(([id])=>S.presets[id]))):
      `<div class="label"><span>供应商</span><div class="config-provider">${modelMark(supplierProfile(m.type))}${e(providerNames[m.type]||m.provider)}</div></div>`;
    const access=adding?'':`<details class="api-properties" ${m.enabled?'':'open'}>
-     <summary>${icon('settings')}<span>接入选项</span><small>${e(m.status||'已配置')}</small></summary>
+     <summary>${icon('settings')}<span>接入选项</span><small>${e(adding?'待配置':connectionState(m)[1])}</small></summary>
      <div class="stack">${enabled}${m.has_key?check('clear_key','清除已保存的 API Key'):''}</div></details>`;
    form+=`<div class="config-pair config-source">
      <div class="config-endpoint">${provider}${custom?'':`<small class="api-url" translate="no">${e(m.base_url)}</small>`}</div>
@@ -232,14 +232,14 @@ function chatView(){
  const controls=active?btn('pause','暂停','pause'):['failed','paused'].includes(T.status)?btn('resume','重试 / 继续','play'):'';
  const back=chatReturn==='history'?'历史记录':chatReturn==='favorites'?'收藏夹':chatReturn==='home'?'首页':chatReturn==='jobs'?'执行任务':'模型使用';
  const buttons=btn('page',back,'arrow-left','bare',chatReturn)+btn('chatHistory','','history','bare','','历史对话')+btn('outputControl','','sliders-horizontal','bare','','输出控制')+(typeof libraryStar==='function'?libraryStar(T):'')+(done?btn('exportAll','导出全文','download'):'')+btn('openChat','新对话','plus','',m.id)+btn('join','加入讨论','users','',m.id);
- const spent=T.usage.reduce((a,b)=>a+(b.amount??b.hold??0),0),windowInfo=s.context;
+ const windowInfo=s.context;
  const note=windowInfo&&(windowInfo.omitted||windowInfo.partial)?`<p class="gold small">本轮上下文已省略 ${windowInfo.omitted} 条早期消息${windowInfo.partial?'，部分内容为节选':''}。完整记录保留在本机。</p>`:'';
  layout(`<div class="stack chat-log"><div class="row">${modelMark(speakerProfile(T,T.spec.model))}<div class="space"><h2>${e(m.name)}</h2><small>${e(m.model)} · ${e(classNames[m.category])}</small></div>${buttons}</div>
  ${m.id==='mock'?badge('离线模拟，回答仅供演练','warn'):''}
  ${h.map((x,i)=>`<article class="bubble ${x.role==='user'?'chat-user':'chat-answer'}">${x.role==='assistant'?modelMark(speakerProfile(T,T.spec.model)):''}<div class="row"><b>${e(x.role==='user'?'我':m.name)}</b><small>${e(x.stamp?.slice(11,16))}</small>${x.role==='assistant'?(typeof libraryStar==='function'?libraryStar(T,i):'')+btn('copyChat','','copy','bare',i,'复制回答')+btn('exportOne','','download','bare',i,'导出回答'):''}</div>${x.role==='user'?`<p>${e(x.text)}</p>`:playback.answer(T,x,i)}</article>`).join('')}
  <div class="stack" id="live"></div>${T.error?`<div class="item gold">${e(T.error)}</div>`:''}${note}
  ${done?'':`<div class="row">${stateTag(T.status)}${controls}${T.status!=='cancelled'?btn('cancel','取消','x','bare'):''}</div>`}</div>`);
- right.innerHTML=box('本次对话',`<div class="row between">${stateTag(T.status)}<small>${h.filter(x=>x.role==='assistant').length} 轮回答</small></div><p>${m.id==='codex'?'使用订阅额度':'API 占用 '+money(spent)+' / '+money(T.spec.budget??1)}</p><small>下次提问最多带入最近 12 轮，长对话会截取近期内容。</small>`,'message-circle')+box('历史对话',chatRows(),'history')+budget();
+ right.innerHTML=box('本次对话',`<div class="row between">${stateTag(T.status)}<small>${h.filter(x=>x.role==='assistant').length} 轮回答</small></div>${costButton(T)}<small>下次提问最多带入最近 12 轮，长对话会截取近期内容。</small>`,'message-circle')+box('历史对话',chatRows(),'history')+budget();
  streamView();
  if((done||active)&&m.ready&&allowedModel(m))chatComposer(m,true,active);
  else foot.innerHTML=active?'<small>正在等待回答…</small>':done?btn('page','检查模型与项目授权','settings-2','','use'):btn('openChat','新对话','plus','',m.id)
@@ -290,7 +290,7 @@ async function sendChat(first){
      input.oninput=()=>chatDrafts.set(owner+'/'+id,input.value)
     }
    })
-  }finally{if(!created)restore()}
+  }finally{if(!created)restore();draftStore.flush()}
   return
  }
  if(!confirmPay({...T.spec},[m.id]))return;
@@ -300,7 +300,7 @@ async function sendChat(first){
   await api('control',{id:target,action:'command',command:{action:'say',text:txt}});
    if(current===target)playback.watch(target,after)
  }catch(err){restore();throw err}
- finally{sendingChats.delete(key)}
+ finally{sendingChats.delete(key);draftStore.flush()}
  if(current===target)await refreshTask(true)
 }
 function joinDraft(id){

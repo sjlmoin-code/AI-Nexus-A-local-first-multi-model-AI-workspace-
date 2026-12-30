@@ -3,6 +3,7 @@
 // Only unfinished input lives here. A model request still goes through sendChat
 // or the normal, separately confirmed discussion / task form.
 const homeInputs = new Map();
+window.addEventListener('nexus-language',()=>{if(S?.models&&$('#top-status'))refreshTop()});
 function homeInput(){
  if(!homeInputs.has(project))homeInputs.set(project,{text:'',id:''});
  return homeInputs.get(project)
@@ -42,7 +43,7 @@ function welcome(){
     <textarea id="prompt" rows="3" maxlength="24000" aria-label="输入问题" placeholder="直接提问，或写下议题后选择下方的讨论或任务…">${e(entry.text)}</textarea>
     <div class="home-tools">
      ${btn('homeAttach','','paperclip','bare','','引用资料')}
-     ${btn('homeMulti','选择模型','users','bare')}
+     ${btn('homeMulti','选择模型','users','bare')}${many?btn('homeSingle','切回单聊','message-circle','bare'):''}
      ${many?homeChips(entry):`<label class="model-pick"><select data-model-picker id="home-model" aria-label="选择模型">${groupedOptions(entry.id,true)}</select></label>
      ${btn('homePrefs','','sliders-horizontal','bare','','设置对话偏好和预算')}`}
      <span id="home-price" class="muted"></span>
@@ -50,7 +51,6 @@ function welcome(){
     </div>
    </div>
    <div class="start-links">
-    ${startLink('homeSingle','message-circle','单独对话','向一个模型提问')}
     ${startLink('homeDebate','messages-square','新建讨论','一起讨论')}
     ${startLink('homeWork','list-checks','分配任务','先讨论，再分工')}
     ${startLink('homeDuel','scale','辩论','正反方自由换边')}
@@ -59,7 +59,7 @@ function welcome(){
   </div>`);
  const prompt=$('#prompt'),picker=$('#home-model');
  prompt.oninput=()=>{entry.text=prompt.value;prompt.setCustomValidity('')};
- if(picker)picker.onchange=()=>{entry.multi=[];entry.id=picker.value;entry.chosen=true;homePrice()};
+ if(picker)picker.onchange=()=>{entry.multi=[];entry.id=picker.value;entry.chosen=true;entry.reselect=false;homePrice()};
  wireHome();if(!many)homePrice()
 }
 function homePrice(){
@@ -70,17 +70,19 @@ function homePrice(){
 async function sendFromHome(){
  const entry=homeInput(),prompt=$('#prompt');
  if(!prompt.value.trim()){prompt.focus();prompt.setCustomValidity(tr('请输入问题后再发送。'));prompt.reportValidity();return}
+ if(entry.reselect)return toast('草稿原来的模型已不可用，请重新选择模型。');
  if(entry.multi?.length>1)return startMeeting('chat');
  const m=selectedModel(entry.id),question=prompt.value.trim();
  activeChat=m.id;
  prompt.readOnly=true;
  try{
-  await beginChat(m,question,()=>{if(entry.text===prompt.value)entry.text=''})
+  await beginChat(m,question,()=>{if(entry.text===prompt.value){entry.text='';draftStore.flush()}})
  }finally{prompt.readOnly=false}
 }
 function startMeeting(mode){
  if(!availableModels().length)return go('new');
  const home=page==='home',entry=home?homeInput():{id:'',text:''};
+ if(entry.reselect)return toast('草稿原来的模型已不可用，请重新选择模型。');
  const text=entry.text,ids=entry.multi?.length?entry.multi:entry.chosen?[entry.id]:[];
  ids.forEach(id=>selectedModel(id));
  const same=d=>d.mode===mode&&(!text.trim()||d.question===text)&&(!ids.length||d.seats.length===ids.length&&ids.every((id,i)=>d.seats[i].model===id));
@@ -121,10 +123,13 @@ function recentWork(){
   if(!availableModels().length)return '';
   return `<div class="recent-head"><h2>试试这些问题</h2></div><div class="starter-examples">${homeExamples.map(([text],i)=>btn('exampleText',text,'corner-down-left','',i)).join('')}</div>`
  }
- const pending=rows.filter(needsAction).length;
- return `<div class="recent-head"><h2>最近使用</h2>
-  ${pending?btn('pendingActivity','待处理 '+pending,'clock-3','pending-link'):''}
-  ${btn('allActivity','查看全部','arrow-right','bare','jobs')}</div>${activityRows(rows.slice(0,5),true)}`
+ const pending=rows.filter(needsAction),recent=rows.filter(j=>!needsAction(j));
+ const focus=pending.length?`<section class="attention-list"><div class="recent-head"><h2>待处理</h2>
+  ${btn('pendingActivity','待处理 '+pending.length,'arrow-right','pending-link')}</div>
+  ${activityRows(pending.slice(0,3),true)}</section>`:'';
+ if(!recent.length)return focus;
+ return focus+`<div class="recent-head"><h2>最近使用</h2>
+  ${btn('allActivity','查看全部','arrow-right','bare','jobs')}</div>${activityRows(recent.slice(0,5),true)}`
 }
 function activityRows(rows,compact=false){
  return `<div class="activity-list">${rows.map(j=>{
@@ -188,6 +193,10 @@ function filterActivity(){
  if(compare)compare.hidden=all.filter(j=>j.status==='completed').length<2;
  const rows=all.filter(j=>(!match||match(j))&&(state.kind==='all'||activityKind(j)===state.kind)&&
   [j.question,j.id,j.created?.slice(0,10),status[j.status],tr(status[j.status]),activityLabel(j),tr(activityLabel(j))].join(' ').toLowerCase().includes(query));
+ if(page==='jobs'&&!match){
+  const priority=j=>needsAction(j)?0:working(j)?1:2;
+  rows.sort((a,b)=>priority(a)-priority(b))
+ }
  const filtered=!!(query||match||state.kind!=='all');
  $('#match-summary').innerHTML=filtered?`<small>找到 ${rows.length} 条记录</small>${btn('clearActivity','清除筛选','x','bare')}`:'';
  $('#matches').innerHTML=rows.length?activityRows(rows):empty(filtered?'没有匹配的记录':page==='list'?'暂无讨论记录':'暂无任务记录');
@@ -256,7 +265,11 @@ function statusBar(ready,st){
  const running=ownJobs().filter(working).length;
  const canStop=S.jobs.some(j=>working(j)||j.status==='paused')||S.records.some(r=>r.kind==='schedule'&&r.enabled);
  const tasks=running?btn('runningActivity',running+' 运行中','activity','bare optional','jobs'):'';
- $('#top-status').innerHTML=`<button class="bare secondary health" data-a="overview" title="运行概览"><i class="dot ${ready?'ok':''}"></i><span>${ready?ready+' 模型就绪':model('mock').ready&&allowedModel(model('mock'))?'模拟演练':disconnected()?'未接入任何AI':'0 模型就绪'}</span></button>
+ const counts=modelCounts();
+ const signal=counts.failed?'fail':counts.active?'running':ready&&counts.verified===counts.total?'ok':'unknown';
+ const caption=ready?tr('已配置 {0} · 已验证 {1}').replace('{0}',counts.total).replace('{1}',counts.verified):
+    model('mock').ready&&allowedModel(model('mock'))?'模拟演练':disconnected()?'未接入任何AI':'当前项目没有可用的模型';
+ $('#top-status').innerHTML=`<button class="bare secondary health" data-a="overview" title="运行概览"><i class="dot ${signal}"></i><span>${e(caption)}</span></button>
  ${tasks}<button class="bare thin" data-a="page" data-v="cost" title="成本中心"><span>剩余预算</span> ${remainingLabel(st)}</button>${noticeBell()}${btn('stop','全部停止','octagon-pause',S.jobs.some(working)?'danger':'bare stop-idle','','取消所有项目中的任务并停用全部定时计划')}`;
  $('#top-status [data-a=stop]').disabled=!canStop;
  lucide.createIcons()
@@ -270,6 +283,7 @@ function showOverview(){
   <div class="row between"><span>本项目讨论</span><b>${ownJobs().filter(j=>['debate','meeting'].includes(j.kind)).length}</b></div>
   <div class="row between"><span>本月调用</span><b>${st.count}</b></div>
   ${pending.length?box('待回访决策',pending.map(r=>`<p translate="no">${e(r.title)} · ${e(r.date)}</p>`).join('')+btn('jump','决策档案','notebook-tabs','','decision')):''}
+  <div class="status-list">${availableModels().map(m=>`<div class="row">${modelMark(m)}<span class="space" translate="no">${e(m.name)}</span>${modelHealth(m)}</div>`).join('')}</div>
   ${budget()}<div class="row">${btn('jump','模型使用','panels-top-left','','use')}${btn('jump','执行任务','list-checks','','jobs')}${btn('jump','成本中心','wallet','','cost')}</div></div>`);
  clock()
 }

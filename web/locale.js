@@ -78,10 +78,29 @@ const NexusLocale = (()=>{
     Object.entries(choices).map(([code,name])=>'<option translate="no" lang="'+code+'" value="'+code+'"'+
       (current===code?' selected':'')+'>'+name+'</option>').join('')+'</select>'
  }
+ function outputSettings(){
+   const options={reply_language:'auto',file_language:'reply',ui_language:current};
+   for(const name of ['reply_language','file_language']){
+     try{
+       const value=localStorage.getItem('nexus.'+name);
+       if(codes.includes(value))options[name]=value
+     }catch{}
+   }
+   return options
+ }
+ function outputChoice(name,label,defaultCode,defaultLabel){
+   const value=outputSettings()[name];
+   return '<label class="language-row"><span>'+label+'</span><select name="'+name+'" data-output-language>'+
+    '<option value="'+defaultCode+'">'+defaultLabel+'</option>'+
+    Object.entries(choices).map(([code,title])=>'<option translate="no" lang="'+code+'" value="'+code+'"'+
+      (value===code?' selected':'')+'>'+title+'</option>').join('')+'</select></label>'
+ }
  function card(){
-   return '<section class="card language-card"><div><h3 class="row">'+icon('languages')+
-     '<label for="settings-language">界面语言</label></h3><small>仅切换界面文字，保留对话和模型名称。此浏览器会记住你的选择。</small></div>'+
-     select('settings-language')+'</section>'
+   return '<section class="card stack language-card"><h3 class="row">'+icon('languages')+'<span>语言设置</span></h3>'+
+     '<label class="language-row"><span>界面语言</span>'+select('settings-language')+'</label>'+
+     outputChoice('reply_language','AI 回复语言','auto','跟随提问语言')+
+     outputChoice('file_language','Work 文件语言','reply','跟随 AI 回复')+
+     '<small>适用于新对话和新任务。导出原文时保留原语言。</small></section>'
  }
  function apply(code){
    if(!codes.includes(code))return;
@@ -97,11 +116,21 @@ const NexusLocale = (()=>{
    document.querySelector('#language-menu').innerHTML=icon('globe')+select('language');
    apply(current);
    document.addEventListener('change',ev=>{
+     if(ev.target.matches('[data-output-language]')){
+       try{localStorage.setItem('nexus.'+ev.target.name,ev.target.value)}
+       catch{ev.target.value=outputSettings()[ev.target.name];toast('无法保存语言偏好')}
+       return
+     }
      if(!ev.target.matches('[data-language]'))return;
      apply(ev.target.value);
      try{localStorage.setItem(key,current)}catch{toast('无法保存语言偏好，本次切换仍有效。')}
    });
-   window.addEventListener('storage',ev=>{if(ev.key===key)apply(ev.newValue||codes[0])});
+   window.addEventListener('storage',ev=>{
+     if(ev.key===key)apply(ev.newValue||codes[0]);
+     if(['nexus.reply_language','nexus.file_language'].includes(ev.key)){
+       for(const el of document.querySelectorAll('[data-output-language]'))el.value=outputSettings()[el.name]
+     }
+   });
    const observer=new MutationObserver(records=>{
      for(const record of records){
        if(record.type==='childList'){
@@ -113,7 +142,7 @@ const NexusLocale = (()=>{
    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:attributes})
  }
  window.addEventListener('DOMContentLoaded',start);
- return {add,card,translate,get code(){return current}}
+ return {add,card,translate,outputSettings,get code(){return current}}
 })();
 const tr=s=>NexusLocale.translate(s);
 const askUser=message=>window.confirm(tr(message));

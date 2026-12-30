@@ -1,0 +1,46 @@
+/* Keep the cost and connection cues readable across all themes. */
+.settings-hub>.language-card{display:grid;align-items:start;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:12px}
+.language-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(138px,53%);align-items:center;gap:12px;line-height:1.5}
+.language-row>span,.settings-hub .language-card small{overflow-wrap:anywhere}
+.language-card .language-row select{width:100%;min-width:0}
+.status-list{display:grid;gap:6px}
+.status-list>.row{padding:7px 0;border-bottom:1px solid var(--line)}
+.status-list .space{min-width:0;overflow-wrap:anywhere}
+.model-health{line-height:1.5}
+.model-health .dot.running{background:var(--mint);box-shadow:0 0 0 3px var(--tint)}
+.attention-list{margin:0 0 24px}
+.discussion .discussion-hint{margin-bottom:10px}
+.discussion .meeting-limit{border-top:1px solid var(--line);padding-top:12px}
+#start-cost{min-width:0;flex:1 1 330px}
+#start-cost>small{display:block;line-height:1.5}
+.call-plan{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px;grid-column:1/-1;margin:0 0 14px}
+.call-plan small{flex:1 0 100%;line-height:1.6}
+.fee-item{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;font-variant-numeric:tabular-nums;font-size:13px;line-height:1.55;max-width:100%}
+.fee-item>span{color:var(--muted)}
+.fee-item>b{font-weight:650;color:var(--text)}
+.bare.cost-brief,.bare.live-cost{display:flex;align-items:center;flex-wrap:wrap;max-width:100%;min-height:0;gap:4px 17px;padding:5px 7px;white-space:normal;justify-content:flex-start;text-align:left}
+.bare.cost-brief{margin-left:-7px}
+.cost-brief .fee-item:nth-last-child(2)>b,.live-cost .fee-item:nth-child(2)>b{color:var(--mint-strong)}
+.bare.live-cost{background:var(--soft);padding:7px 12px;gap:4px 14px}
+.library-downloads{margin:2px 0 5px}
+.library-downloads button{font-size:12px;color:var(--mint-strong);border-color:var(--accent-line);padding:4px 9px;min-height:28px}
+@container discussion-actions (max-width:680px){
+ #start-cost{flex-basis:230px}
+ .bare.cost-brief{gap:3px 13px}
+ .cost-brief .fee-item{font-size:12px}
+}
+@container discussion-actions (max-width:490px){
+ #start-cost{flex:1 0 100%}
+ #start-cost>small{line-height:1.35}
+ .bare.cost-brief{padding:0 7px}
+ .discussion-start{flex:1 0 100%}
+}
+@media(max-width:1080px){
+ .landing .start-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .landing .start-links .start-link{min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:620px){
+ .landing .start-links .start-link{align-items:center;text-align:center;padding:12px 6px}
+ .landing .start-links .start-link>svg{display:none}
+ .language-row{grid-template-columns:1fr;gap:5px}
+}

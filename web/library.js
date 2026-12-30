@@ -1,7 +1,7 @@
 'use strict';
 
-const {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory}=(()=>{
- const types={all:'全部',chat:'单聊',meeting:'讨论',work:'Work',duel:'辩论',workflow:'工作流',other:'其他'};
+const {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory,usagePanel}=(()=>{
+ const types={all:'全部',chat:'单聊',meeting:'讨论',work:'Work',duel:'辩论',files:'交付文件',workflow:'工作流',other:'其他'};
  const categoryOf=t=>t.kind==='meeting'?(t.mode==='chat'?'meeting':t.mode):
   t.kind==='debate'?'duel':t.kind==='agent'&&t.mode==='work'?'work':
   ['chat','workflow'].includes(t.kind)?t.kind:'other';
@@ -74,7 +74,7 @@ const {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory}=(
  }
  const visible=v=>v.list.filter(t=>{
   const {type,model,after,before}=v.f,date=t.updated.slice(0,10);
-  return (type==='all'||type===categoryOf(t))&&(!model||t.models.includes(model))&&
+  return (type==='all'||type===categoryOf(t)||type==='files'&&t.formats?.length)&&(!model||t.models.includes(model))&&
    (!after||date>=after)&&(!before||date<=before)
  });
  function resetSelection(v){v.size=30;v.selection.clear();draw(v)}
@@ -91,6 +91,13 @@ const {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory}=(
   v.results.querySelector('[name=all]').indeterminate=n>0&&n<shown.length;
   polish()
  }
+ function downloads(t){
+  if(!t.formats?.length)return '';
+  const links=t.formats.map(fmt=>btn('fileResult',({text:'TXT',code:'Python ZIP'})[fmt]||fmt.toUpperCase(),
+    'file-down','',t.bundle?t.id+'|'+fmt:t.id,'下载交付文件'));
+  if(t.bundle)links.push(btn('fileResult',t.partial?'打包下载已生成文件':'打包下载','download','',t.id+'|bundle'));
+  return '<div class="row library-downloads">'+links.join('')+'</div>'
+ }
  function entry(t,v){
   const {id,library:l}=t,done=t.status==='completed',kind=categoryOf(t);
   const name=kind==='other'?kindName[t.kind]:types[kind];
@@ -104,6 +111,7 @@ const {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory}=(
    ${t.match||l.title?'<p translate="no">'+e(t.match||t.question)+'</p>':''}
    ${v.favorites?t.saved.map(m=>'<div class="row library-quote">'+libraryStar(t,m.index)+
     '<button type="button" class="bare" data-a="libMessage" data-v="'+e(id)+'" data-index="'+m.index+'" translate="no">'+e((m.seat?m.seat+' · ':'')+m.text)+'</button></div>').join(''):''}
+   ${downloads(t)}
    <div class="row library-tools">${btn('open',open,'arrow-up-right','bare',id)}
    ${done&&t.kind==='meeting'?btn('outcomes','讨论成果','notebook-tabs','bare',id):''}
    ${btn('libCopy','复制为新讨论','copy-plus','bare',id)}
@@ -239,12 +247,12 @@ const {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory}=(
   })
  }
  function usagePanel(t){
-  const usage=t.usage||[],amount=usage.reduce((n,r)=>n+(r.amount??(['pending','reserved'].includes(r.status)?r.hold:0)??0),0);
+  const usage=t.usage||[],amount=usageTotals(t).used;
   const detail=r=>({subscription:'订阅 · 金额未知',pending:'待核 '+money(r.hold),mock:'模拟',
     estimated:'估算 '+money(r.amount),reserved:'预留 '+money(r.hold),failed:'失败 · '+money(r.amount)})[r.status]||money(r.amount);
   return '<details class="outcome-cost"><summary><b>费用明细</b> · <span>调用次数</span> '+usage.length+
    ' · <span>API 占用</span> '+money(amount)+'</summary>'+
-   table(['模型','输入','缓存','输出','费用 / 状态'],usage.map(r=>[
+   usageBreakdown(t)+table(['模型','输入','缓存','输出','费用 / 状态'],usage.map(r=>[
     '<span translate="no">'+e(displayName(r.model_id))+'</span>',r.input_tokens??'—',r.cached_tokens??'—',r.output_tokens??'—',e(detail(r))
    ]))+'</details>'
  }
@@ -314,5 +322,5 @@ const {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory}=(
     t.state.history.map((r,i)=>speech(t,r,i)).join('')+'</div>',null,'',true)
   }
  };
- return {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory}
+ return {renderLibrary,libraryStar,libraryActions,showOutcomes,openModelHistory,usagePanel}
 })();

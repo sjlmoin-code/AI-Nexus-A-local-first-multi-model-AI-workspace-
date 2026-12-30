@@ -202,10 +202,10 @@ function freshDuel(){
  return {models,sides:['pro','con'],rounds:1}
 }
 function defaultFlow(){
- const chosen=freshDuel().models[0];
+ const pair=freshDuel().models,chosen=pair[0];
  const types=['input','parallel','debate','confirm','summary','output'];
  const nodes=types.map((type,i)=>({
-  id:'N'+(i+1),type,model:chosen,models:[chosen,chosen],...(type==='debate'?freshDuel():{}),
+  id:'N'+(i+1),type,model:chosen,models:[...pair],...(type==='debate'?freshDuel():{}),
   text:['','提出可行方案','根据上游方案讨论可行性','是否继续汇总？','列出共识与争议',''][i],
   x:[25,250,475,475,250,25][i],y:i<3?65:290
  }));
@@ -234,6 +234,7 @@ function startDuelFlow(){
   {id:'N2',type:'debate',text:'',models,sides,rounds:1,x:250,y:65},
   {id:'N3',type:'output',text:'',x:475,y:65}
  ],edges:[{from:'N1',to:'N2'},{from:'N2',to:'N3'}]});
+ flowSession.doc.recover=true;
  go('flow')
 }
 function flowKind(n){
@@ -514,7 +515,7 @@ async function panelAction(a,v,seed=null){
  case 'saveFlow':return modal('保存工作流',field('title','名称',flow.title,'text','required'),async x=>{
   const owner=flowSession,doc=owner.doc,pid=project;
   const saved=await api('save',{...flow,...x,kind:'flow',project_id:pid});
-  Object.assign(doc,flowDocument(saved));
+  Object.assign(doc,flowDocument(saved),{recover:false});
   const parked=flowProjects.get(pid);
   if(doc===owner.doc&&owner===flowSession)Object.assign(flow,doc.meta);
   else if(doc===owner.doc&&owner===parked?.flowSession)Object.assign(parked.flow,doc.meta);

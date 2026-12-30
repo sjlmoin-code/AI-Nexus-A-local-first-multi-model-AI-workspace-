@@ -122,10 +122,10 @@ function settingsHub(){
   ${settingsNoticeCard()}
   ${group('协作中心','network',`<div class="row">${btn('roles','自定义讨论角色','contact-round')}${btn('page','定时任务','calendar-clock','','schedule')}${btn('page','管理项目','folder-kanban','','project')}</div>`)}
   ${group('费用管理','wallet',`<div class="row">${btn('budget','预算设置','wallet')}${btn('billingPrefs','货币与预警','bell')}${btn('page','成本中心','chart-pie','','cost')}</div>`)}
-  ${group('数据与隐私','shield-check',`<div class="row">${btn('privacy','数据与隐私','shield-check','primary')}${btn('privacyLock','立即锁定','lock-keyhole')}${btn('privacyChat','隐私对话','eye-off')}</div>
+  ${group('数据与隐私','shield-check',`<div class="row">${btn('privacy','数据与隐私','shield-check','primary')}${btn('privacyDrafts','本机草稿','notebook-pen')}${btn('privacyLock','立即锁定','lock-keyhole')}${btn('privacyChat','隐私对话','eye-off')}</div>
    <div class="row">${btn('backup','备份数据库','database-backup')}${btn('export','导出全部记录','download')}${btn('page','历史记录','history','','history')}</div>
    <small>备份和导出包含个人资料。恢复备份前请停止服务，再运行 restore.cmd。</small>`)}
-  ${group('运行环境','monitor',`<div class="row"><b translate="no">AI Nexus ${e(S.version||'V1.1')} · Windows</b>${btn('page','系统日志','scroll-text','bare','log')}${btn('guide','使用指南','circle-help','bare')}</div>
+  ${group('运行环境','monitor',`<div class="row"><b translate="no">AI Nexus ${e(S.version||'')} · Windows</b>${btn('page','系统日志','scroll-text','bare','log')}${btn('guide','使用指南','circle-help','bare')}</div>
    <small>仅监听 127.0.0.1。前端断开约 50 秒后暂停未授权后台任务。重启后请手动恢复。</small>`)}
  </div>`)
 }
@@ -145,17 +145,6 @@ function draftSummary(d){
  box('参与者',meetingRoster(d),'users');
  meetingPreview(d)
 }
-function updateEstimate(d,count){
- if(!$('#fee-sample'))return;
- $('#overview-count').textContent=d.mode==='duel'?d.rounds:d.speeches;
- const models=d.seats.map(s=>model(s.model)),tokens=Number(d.tokens||outputControl.qualityLimit(d.quality));
- const priced=models.length&&typeof count==='number'&&models.every(m=>m.ready&&m.input_rate!=null&&m.output_rate!=null&&!m.managed&&!['mock','codex','xai'].includes(m.type));
- if(models.length&&models.every(m=>m.managed||m.id==='mock')){$('#fee-sample').textContent=money(0);return}
- if(!priced){$('#fee-sample').innerHTML=models.length?'<small>暂无法估算费用</small>':'';return}
- const prices=models.map(m=>(4000*m.input_rate+tokens*m.output_rate)/1e6);
- $('#fee-sample').innerHTML='<small>按每次输入 4000 Token 和输出上限估算，实际依用量结算。</small><br><b>'+money(Math.min(...prices)*count)+' – '+money(Math.max(...prices)*count)+'</b>'
-}
-
 function billingOptions(){
  const b=preference('billing',{currency:'CNY',rate:1,threshold:80});
  modal('货币与预警',field('currency','货币',b.currency,S.currencies)+
@@ -202,6 +191,7 @@ function homeMulti(){
     if(ids.length>8)throw Error('最多 8 个席位');
     if(ids.length>1&&ids.includes('mock'))throw Error('离线演练不能与真实模型混用');
     entry.multi=ids;
+    if(ids.length)entry.reselect=false;
     entry.chosen=!!ids.length;
     if(ids.length)entry.id=ids[0];
     paint()
@@ -323,24 +313,37 @@ function sortTile(source,target){
  order.splice(from,1);order.splice(to,0,source);
  remember('modelShelf',{...state,order});refreshModelList()
 }
-function modelHealth(m){
- const probe=S.jobs.find(j=>j.kind==='probe'&&j.model===m.id&&['completed','failed'].includes(j.status));
- const last=preference('probes',{})[m.id];
- const data=last?.revision===m.revision?last:null;
- const failed=data?.failed??(probe?.status==='failed'&&!m.verified);
- const valid=m.verified||m.managed||['mock','codex'].includes(m.id)||data&&!failed;
- const state=!m.enabled?'off':failed?'fail':valid?'ok':'unknown';
- const label=!m.enabled?'已停用':failed?'连接失败':valid?m.managed?'运行中':m.id==='mock'?'离线演练':'已验证':'未验证';
- const detail=data?[data.stamp,data.failed?S.jobs.find(j=>j.id===data.job)?.error:''].filter(Boolean).join(' · '):'';
- return `<small class="model-health" title="${e(detail||label)}"><i class="dot ${state}"></i><span>${label}</span></small>`
+function connectionState(m){
+ const latest=S.model_signals?.[m.id];
+ const signal=latest&&latest.revision===m.revision?latest:m;
+ if(!m.enabled)return ['off','已停用'];
+ if(!m.ready)return ['off',m.managed?'已停止':'待配置'];
+ if(m.id==='mock')return ['ok','离线演练'];
+ if(signal.active)return ['running','正在使用'];
+ if(signal.connection_failed)return ['fail','连接异常'];
+ if(m.managed)return ['ok','运行中'];
+ return signal.verified?['ok','已验证']:['unknown','已配置']
 }
-function recordProbe(t){
- if(t.kind!=='probe'||!['completed','failed'].includes(t.status))return;
- const m=model(t.spec.model),results=preference('probes',{});
- if(!m.id||results[m.id]?.job===t.id)return;
- if(results[m.id]?.stamp>t.updated)return;
- results[m.id]={revision:m.revision,job:t.id,failed:t.status==='failed',stamp:t.updated};
- remember('probes',results)
+function modelHealth(m){
+ const [state,label]=connectionState(m);
+ const info=state==='unknown'?'已配置，尚未验证连接':state==='fail'?'上次调用失败，可在模型操作中测试连接':label;
+ return `<small class="model-health" data-health="${e(m.id)}" data-state="${state}" title="${e(info)}"><i class="dot ${state}"></i><span>${label}</span></small>`
+}
+function refreshHealth(){
+ for(const node of $$('[data-health]')){
+  const m=model(node.dataset.health);
+  if(m.id&&node.dataset.state!==connectionState(m)[0])node.outerHTML=modelHealth(m)
+ }
+}
+function modelCounts(){
+ const rows=availableModels().filter(m=>m.id!=='mock');
+ const failed=rows.filter(m=>connectionState(m)[0]==='fail').length;
+ const verified=rows.filter(m=>{
+  const sig=S.model_signals?.[m.id];
+  return connectionState(m)[0]!=='fail'&&(m.managed||(sig?.revision===m.revision&&sig?sig.verified:m.verified))
+ }).length;
+ const active=rows.filter(m=>connectionState(m)[0]==='running').length;
+ return {total:rows.length,verified,failed,active}
 }
 function modelMenu(id){
  const m=selectedModel(id);

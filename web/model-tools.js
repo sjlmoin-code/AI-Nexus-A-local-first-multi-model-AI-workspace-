@@ -125,7 +125,7 @@ function previewTools(d){
   if(missing.length)issue={target:'[name=deliverable]',message:missing.map(k=>tr(defaultFormats[k])).join(' / ')+' · '+tr('没有模型获准交付此类型，请更换参与者或调整工具权限。')};
   else if(research&&!researcher)issue={target:'[name=work_query]',message:'没有执行席位获准联网检索。'}
  }
- return {calls:ready.reduce((n,r)=>n+1+r.tasks.length,0),issue}
+ return {calls:ready.reduce((n,r)=>n+1+r.tasks.length,0),workers:ready,issue}
 }
 function accessPanel(t){
  const rows=t.state.confirm.required.map(([id,key])=>{
