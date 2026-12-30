@@ -67,6 +67,9 @@ def _list(db, project, query, favorites):
     for row in db.execute("""SELECT j.id,j.kind,j.project,j.created,j.updated,j.status,j.question,j.spec,
                  CASE WHEN ? OR j.kind='debate' OR l.messages!='[]' THEN j.state END AS state,
                  CASE WHEN ? THEN j.result END AS result,
+                 CASE WHEN j.status='completed' AND j.kind='meeting' AND
+                     EXISTS(SELECT 1 FROM nx_deliveries d WHERE d.job=j.id)
+                      THEN json_extract(j.result,'$.delivery') END AS delivery,
                  l.title,l.pinned,l.favorite,l.messages FROM nx_jobs j
                  LEFT JOIN nx_library l ON j.id=l.job
                  WHERE j.project=? AND (?=0 OR l.favorite=1 OR l.messages!='[]')
@@ -77,6 +80,13 @@ def _list(db, project, query, favorites):
         spec = json.loads(row["spec"])
         state = json.loads(row["state"]) if term or meta["messages"] or row["kind"] == "debate" else {}
         mode = spec.get("mode") if item["kind"] == "meeting" else spec.get("use_mode")
+        formats = []
+        if row["delivery"]:
+            delivery = json.loads(row["delivery"])
+            formats = [entry["fmt"] for entry in delivery.get("items", [delivery]) if entry.get("ready")]
+            if formats:
+                item.update(formats=formats, bundle=delivery.get("fmt") == "bundle",
+                            partial=not delivery.get("ready"))
         if term:
             # Search the same visible output used by export, never prompts or private settings.
             task = dict(item, question=question, spec=spec, state=state, result=json.loads(row["result"]))
@@ -85,7 +95,10 @@ def _list(db, project, query, favorites):
             except ValueError:
                 sections = []
             match = next((x["body"] for x in sections if term in x["body"].casefold()), "")
-            if not match and term not in question.casefold() and term not in meta["title"].casefold():
+            aliases = {'docx':'word', 'xlsx':'excel', 'pptx':'powerpoint ppt', 'text':'txt', 'code':'python zip'}
+            extensions = ' '.join(k+' '+aliases.get(k,'') for k in formats)
+            if (not match and term not in question.casefold() and term not in meta["title"].casefold()
+                    and (not formats or not term.lstrip('.') or term.lstrip('.') not in extensions)):
                 continue
             if match and match != question:
                 start = max(0, match.casefold().find(term) - 40)

@@ -55,6 +55,9 @@ def dispatch(s,op,b):
         return s.privacy.request(op,b)
     if getattr(s,'privacy',None) and s.privacy.cfg['local'] and op in ('catalog','exchange','account-models','open-link'):
         raise ValueError('纯本地模式已阻止联网操作')
+    if op=='drafts':
+        from . import drafts
+        return drafts.request(s,b)
     if op.startswith('library-'):
         from . import library
         return library.dispatch(s,op,b)
@@ -100,6 +103,10 @@ def dispatch(s,op,b):
             from .example_bank import examples
             obj['examples']=examples()
             with s.db() as db:
+                if b.get('with_drafts') is True:
+                    from . import drafts
+                    db.execute('BEGIN')
+                    obj['draft_store']=drafts.read(db)
                 obj['removed_models']=[dict(r) for r in db.execute('SELECT * FROM nx_removed_models')]
             for m in obj['models']:
                 if m['type']=='custom' and m['base_url']==localqwen.BASE and m['model']==localqwen.MODEL:

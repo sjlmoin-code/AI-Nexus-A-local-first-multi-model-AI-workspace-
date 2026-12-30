@@ -71,6 +71,11 @@ def copy_as(src, dest, password, source_key=None, portable=False):
             check.execute("PRAGMA secure_delete=ON")
             with check:
                 check.execute("UPDATE ai_models SET secret=NULL, verified=0")
+                if any(r[1]=='connection_failed' for r in check.execute('PRAGMA table_info(ai_models)')):
+                    check.execute("UPDATE ai_models SET connection_failed=0")
+                if check.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='nx_drafts'").fetchone():
+                    check.execute("DELETE FROM nx_drafts")
+                    check.execute("UPDATE nx_draft_settings SET epoch=lower(hex(randomblob(16)))")
                 check.execute("UPDATE ai_budget SET monthly_limit=0")
                 check.execute("UPDATE nx_jobs SET status='paused' WHERE status IN ('queued','running')")
                 check.execute("UPDATE nx_records SET body=json_set(body,'$.enabled',json('false')) WHERE kind='schedule'")

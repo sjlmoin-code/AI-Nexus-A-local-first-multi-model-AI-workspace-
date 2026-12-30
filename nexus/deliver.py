@@ -111,6 +111,7 @@ def stl(rows):
     return b'AI Nexus | millimetres'.ljust(80,b' ')+struct.pack('<I',len(facets)//50)+facets
 
 def build(ctx,fmt):
+    from .languages import seat_title
     state=ctx.state
     routes=ctx.spec.get("tool_plan",{}).get("routes")
     def owns(sid):
@@ -122,10 +123,10 @@ def build(ctx,fmt):
         return state['outputs'].get(key)
     need(seats and state['approved'] and all(output(s) for s in seats))
     if fmt=='text':
-        return ('\ufeff'+'\r\n\r\n'.join(s['id']+' · '+s['role']+'\r\n'+output(s) for s in seats)).encode('utf8')
+        return ('\ufeff'+'\r\n\r\n'.join(seat_title(ctx.spec,s)+'\r\n'+output(s) for s in seats)).encode('utf8')
     if fmt in ('docx','pdf'):
         from .document_export import render_document
-        sections=[dict(heading=s['id']+' · '+s['role'], body=output(s)) for s in seats]
+        sections=[dict(heading=seat_title(ctx.spec,s), body=output(s)) for s in seats]
         return render_document(fmt,ctx.spec['question'],sections)
     rows=[(s['id'],payload(output(s))) for s in seats]
     if fmt=='xlsx':

@@ -269,7 +269,7 @@ class Privacy:
                     chat._text(m['text'])
                 else:
                     require(isinstance(m['text'],str) and len(m['text'])<=150000,'回复过长，请重新开始隐私对话')
-            prompt,_=chat._window(history,'')
+            prompt,_=chat._window(history,'',b)
             return providers.call(mid,prompt,task_id='private-'+secrets.token_hex(8),task_limit=1,timeout=180)
         with self.app.lock:
             require(not self.app.running,'请等任务结束再调整数据设置')
@@ -298,6 +298,8 @@ class Privacy:
                                 ('nx_jobs','ai_calls','nx_records','ai_avatars')) and
                                 not db.execute('SELECT 1 FROM ai_models WHERE secret IS NOT NULL OR revision>0').fetchone(),
                                 '请在空白工作台导入，避免覆盖已有记录或账单')
+                        require(not db.execute('SELECT 1 FROM nx_drafts WHERE payload IS NOT NULL LIMIT 1').fetchone(),
+                                '请先保存或清空本机草稿再导入')
                     file.write_bytes(base64.b64decode(b['content'],validate=True))
                     try:
                         with vault.connect_closing(file,password) as src:
@@ -307,5 +309,11 @@ class Privacy:
                         raise ValueError('迁移密码错误或迁移包无效') from None
                     save_copy(self.app,folder(self.root,self.cfg))
                     vault.replace(self.app.path,vault.key(self.root) if vault.encrypted(self.app.path) else '',file,password,portable=True)
+                    # Older portable backups predate draft recovery and connection status.
+                    from . import providers, drafts
+                    with self.app.db() as db:
+                        db.executescript(drafts.SCHEMA)
+                    providers.init(self.app.path)
+                    providers.privacy=self
                     return True
         raise ValueError('未知隐私选项')

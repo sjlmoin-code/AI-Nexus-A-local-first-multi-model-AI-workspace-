@@ -137,6 +137,8 @@ def init(db_path):
             type TEXT, name TEXT, category TEXT, instruction TEXT NOT NULL DEFAULT '')""")
         db.execute("CREATE TABLE IF NOT EXISTS ai_avatars(model_id TEXT PRIMARY KEY, image TEXT NOT NULL)")
         fields = {r[1] for r in db.execute("PRAGMA table_info(ai_models)")}
+        if "connection_failed" not in fields:
+            db.execute("ALTER TABLE ai_models ADD COLUMN connection_failed INTEGER NOT NULL DEFAULT 0")
         if "instruction" not in fields:
             db.execute("ALTER TABLE ai_models ADD COLUMN instruction TEXT NOT NULL DEFAULT ''")
         # NULL quote means the existing REAL columns are the original CNY prices.
@@ -565,7 +567,10 @@ def configure(data):
         quote = None
         if kind not in ("mock", "codex"):
             rates, quote = _pricing(cfg, data, model, base, changed, adding)
-        verified = cfg["verified"] if not changed and secret == cfg["secret"] else 0
+        same = not changed and secret == cfg["secret"]
+        verified = cfg["verified"] if same else 0
+        if not same:
+            db.execute("UPDATE ai_models SET connection_failed=0 WHERE id=?", (mid,))
         db.execute("""UPDATE ai_models SET model=?,base_url=?,input_rate=?,cache_rate=?,
             output_rate=?,quote=?,enabled=?,secret=?,verified=?,name=?,category=?,instruction=?,revision=revision+1
             WHERE id=?""",
@@ -739,9 +744,11 @@ def _finish(cfg, call_id, amt, usage, error, elapsed):
         db.execute("""UPDATE ai_calls SET input_tokens=?,cached_tokens=?,output_tokens=?,
             cost=?,status=?,elapsed_ms=?,error=?,cache_write_tokens=? WHERE id=?""",
                    (incoming, cached, outgoing, cost, status, elapsed, error, written, call_id))
-        if not error and cfg["id"] != "mock":
-            db.execute("UPDATE ai_models SET verified=1 WHERE id=? AND revision=?",
-                       (cfg["id"], cfg["revision"]))
+        # Track completed attempts for this configuration only. A budget refusal or
+        # user cancellation says nothing about the connection.
+        if cfg["id"] != "mock" and error != "调用已取消":
+            db.execute("UPDATE ai_models SET verified=?, connection_failed=? WHERE id=? AND revision=?",
+                       (int(not error), int(bool(error)), cfg["id"], cfg["revision"]))
 
 
 def stats():
@@ -860,7 +867,7 @@ def _present(cfg, defaults):
     keyed = bool(cfg["secret"])
     row.update(provider=_TEMPLATES[cfg["type"]][1], has_key=keyed, builtin=cfg["id"] in _API,
                ready=keyed or _local(cfg), enabled=bool(cfg["enabled"]),
-               verified=bool(cfg["verified"]), path="", version="")
+               verified=bool(cfg["verified"]), connection_failed=bool(cfg.get("connection_failed")), path="", version="")
     row["status"] = "已配置" if row["ready"] else "未配置"
     if row["id"] == "codex" and row["enabled"]:
         if privacy and privacy.cfg['local']:
@@ -871,8 +878,10 @@ def _present(cfg, defaults):
         row.update(ready=True, status="本地模拟 · 无真实模型")
     if not row["enabled"]:
         row.update(status="已停用", ready=False)
+    elif row["ready"] and row["connection_failed"]:
+        row["status"] = "连接异常"
     elif row["verified"] and row["ready"]:
-        row["status"] += " · 曾调用成功"
+        row["status"] = "已验证"
     return row
 
 

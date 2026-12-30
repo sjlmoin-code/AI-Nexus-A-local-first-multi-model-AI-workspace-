@@ -4,7 +4,7 @@ from pathlib import Path
 from contextlib import contextmanager, nullcontext
 from . import knowledge, providers, debate, engineering, chat, agent, meeting, chimes
 
-from . import library, deliver
+from . import library, deliver, languages, drafts
 
 ROOT=Path(__file__).resolve().parents[1]
 def pack(x):
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS nx_notifications(
  stamp TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS nx_meta(version INTEGER PRIMARY KEY);
 INSERT OR IGNORE INTO nx_meta VALUES (1);
-""" + library.SCHEMA + deliver.SCHEMA
+""" + library.SCHEMA + deliver.SCHEMA + drafts.SCHEMA
 NOTIFY_KINDS=frozenset(('agent','debate','meeting','workflow','engineering','rollback'))
 NOTIFICATION_LIMIT=50
 
@@ -363,6 +363,7 @@ class Service:
             require(key not in self.running,'请先停止该任务')
             require(not c.execute("SELECT id FROM nx_jobs WHERE project=?",(key,)).fetchone(),'请先删除项目下的任务')
             require(not any(r['project_id']==key for r in self.records()),'请先删除该项目的资料')
+            c.execute("DELETE FROM nx_drafts WHERE project=? AND project<>'local'",(key,))
             c.execute('DELETE FROM nx_records WHERE id=?',(key,))
             library.remove_jobs(c, [(key,)])
         self.audit('删除记录',key)
@@ -378,6 +379,7 @@ class Service:
         require(0<len(spec.get('question','').strip())<=24000,'请输入不超过 24000 字的问题')
         spec.setdefault('project_id','local')
         project=self.project(spec['project_id'])
+        output_options=languages.settings(spec)
         if kind=='meeting':
             spec=meeting.prepare(spec,project)
         elif kind=='agent':
@@ -391,6 +393,8 @@ class Service:
             require(mid in ('mock','codex') or spec.get('paid') is True,'需要确认本次对话的接口与预算')
             require(len(spec.get('system',''))<=2000,'对话要求最多 2000 字')
             spec['chat_identity']=agent.identity(mid)
+        if kind in ('chat','meeting','workflow','agent','debate','engineering'):
+            spec.update(output_options)
         require(0<=float(spec.get('budget',1))<=10000,'任务预算无效')
         require(15<=int(spec.get('timeout',900))<=7200,'任务超时应为 15 至 7200 秒')
         require(len(spec.get('nodes',[]))<=60,'工作流节点过多')
@@ -610,7 +614,10 @@ class Service:
             items=[dict(r,read=bool(r['read'])) for r in c.execute(
                 'SELECT id,job,kind,stamp,read FROM nx_notifications ORDER BY id DESC LIMIT ?',(NOTIFICATION_LIMIT,))]
             notifications=dict(prefs=_notification_prefs(c),items=items)
-        obj=dict(jobs=jobs,audit=audit,stats=providers.stats(),notifications=notifications)
+            active={r[0] for r in c.execute("SELECT DISTINCT model_id FROM ai_calls WHERE status='reserved'")}
+            signals={r[0]:dict(revision=r[1],verified=bool(r[2]),connection_failed=bool(r[3]),active=r[0] in active)
+                     for r in c.execute("SELECT id,revision,verified,connection_failed FROM ai_models WHERE enabled=1")}
+        obj=dict(jobs=jobs,audit=audit,stats=providers.stats(),notifications=notifications,model_signals=signals)
         if full:
             obj.update(records=self.records(),models=providers.models(),local=self.project('local'))
         return obj
